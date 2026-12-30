@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Knee OA AI Analyzer</title><link rel="icon" href="data:,">
+<style>
+:root{--navy:#0d1b31;--teal:#0f8f87;--mist:#f3f6fa;--line:#dde3ec;--mute:#5b6678}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.6 system-ui,Segoe UI,sans-serif;color:var(--navy);background:#fff}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+.w{max-width:1100px;margin:auto;padding:0 20px}header .w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+header b{padding:18px 0}nav{display:flex;overflow-x:auto;max-width:100%}
+nav a{color:#c9d3e3;text-decoration:none;padding:18px 13px;border-bottom:3px solid transparent;white-space:nowrap}nav a.on{color:#fff;border-color:var(--teal)}
+section{padding:56px 0;scroll-margin-top:110px}#disc{min-height:calc(100vh - 140px)}.alt{background:var(--mist)}
+h1,h2{font-family:Georgia,serif;line-height:1.2;margin:0 0 12px}h1{font-size:clamp(30px,5vw,46px)}h2{font-size:28px}h3{margin:0 0 8px;font-size:18px}
+p{color:var(--mute);max-width:70ch;margin:0 0 16px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}.big{font-size:28px;font-weight:700}
+button,.btn{font:inherit;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+.main{background:var(--navy);color:#fff}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--teal)}
+#drop{border:2px dashed #b9c4d6;border-radius:12px;padding:36px;text-align:center;background:var(--mist);cursor:pointer}#drop.over{border-color:var(--teal);background:#e3f3f2}
+.th{position:relative;margin:0}.th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.th button{position:absolute;top:6px;right:6px;padding:0 9px}.th figcaption{font-size:13px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left}td.hit{background:#dcf0ee;font-weight:700}
+.bar{height:8px;background:#e4e9f1;border-radius:4px}.bar i{display:block;height:100%;background:var(--teal);border-radius:4px}
+.stack{position:relative;max-width:420px}.stack img,.orig{width:100%;max-width:420px;display:block;border-radius:8px}.stack .heat{position:absolute;inset:0}
+.warn{background:#fff3cc;border-left:5px solid #b45309;padding:20px;border-radius:8px}footer{background:var(--navy);color:#c9d3e3;padding:28px 0}
+[hidden]{display:none!important}#print{display:none}
+@media print{header,footer,main{display:none}#print{display:block}#print article{break-after:page}#print img{width:45%;margin-right:4%}.stack .heat{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<header><div class="w"><b>Knee OA AI Analyzer</b><nav><a href="#upload">Upload</a><a href="#results" id="navres" hidden>Results</a><a href="#method">Methodology</a><a href="#perf">Performance</a><a href="#team">Team</a><a href="#disc">Disclaimer</a></nav></div></header>
+<main>
+<section class="alt"><div class="w grid two"><div><h1>Knee Osteoarthritis Grading from X-ray Images</h1><p>A research prototype that estimates the Kellgren–Lawrence (KL) grade of a knee radiograph and shows where the model looked, using Grad-CAM.</p><a class="btn main" href="#upload">Start analysis</a></div>
+<div class="box"><h3>ConvNeXt-Tiny with soft ordinal labels</h3><p>Five classes: KL0 to KL4. Figures below are from the held-out test set.</p><div class="grid"><div>Accuracy<div class="big" id="hAcc">–</div></div><div>Quadratic weighted kappa<div class="big" id="hQwk">–</div></div></div></div></div></section>
+<section id="upload"><div class="w"><h2>Upload X-rays</h2><p>Add up to 10 front-view knee X-rays (JPG or PNG).</p><p class="warn" id="nomodel" hidden></p>
+<div id="drop" role="button" tabindex="0">Drop images here or <u>browse</u></div><input id="file" type="file" accept="image/png,image/jpeg" multiple hidden>
+<p id="msg" role="status"></p><div class="grid" id="thumbs"></div><p><button id="clear" disabled>Clear all</button> <button id="go" class="main" disabled>Analyze 0 images</button></p></div></section>
+<section id="results" class="alt" hidden><div class="w"><h2>Prediction results</h2><div class="scroll"><table><thead><tr><th>File</th><th>Predicted grade</th><th>Confidence</th><th>Details</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p></p><div id="detail"></div><button id="pdf">Save PDF report</button></div></section>
+<section id="method"><div class="w"><h2>Methodology</h2><div class="grid">
+<div class="box"><h3>1. Input</h3><p>A knee radiograph is read in greyscale. Inverted images are detected and corrected.</p></div>
+<div class="box"><h3>2. Preprocessing</h3><p>The project's preprocessing and ImageNet normalisation are applied.</p></div>
+<div class="box"><h3>3. Model</h3><p>ConvNeXt-Tiny, trained with soft ordinal labels.</p></div>
+<div class="box"><h3>4. Grading</h3><p>A probability for each KL grade. KL2 and above together estimate osteoarthritis.</p></div>
+<div class="box"><h3>5. Explanation</h3><p>Grad-CAM highlights the regions that influenced the predicted grade.</p></div></div></div></section>
+<section id="perf" class="alt"><div class="w"><h2>Model performance</h2><p id="perfNote">Loading recorded test results…</p><div class="grid" id="cards"></div><p></p><h3>Confusion matrix (rows: true grade, columns: predicted)</h3><div class="scroll"><table id="cm"></table></div></div></section>
+<section id="team"><div class="w"><h2>Research team</h2><p>Department of Computer Science and Engineering, City University</p><h3>Supervision</h3><div class="grid two" id="guides"></div><h3 style="margin-top:28px">Team members</h3><div class="grid" id="people"></div></div></section>
+<section id="disc"><div class="w"><div class="warn"><h3>Research use only</h3>This is an academic prototype. Its output is not a medical diagnosis and must not guide treatment. Please consult a qualified doctor about any knee problem.</div></div></section>
+</main>
+<footer><div class="w">City University, Dhaka. Academic research prototype. <a href="#" style="color:#fff">Back to top</a></div></footer><div id="print"></div>
+<script>
+const $=s=>document.querySelector(s),names=['KL0 Normal','KL1 Doubtful','KL2 Mild','KL3 Moderate','KL4 Severe'],pct=v=>(v*100).toFixed(1)+'%';
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+let files=[],done=[],busy=false;
+function draw(){
+  $('#thumbs').replaceChildren(...files.map((f,i)=>el('figure',{className:'th'},el('img',{src:f.url,alt:''}),el('button',{textContent:'×',ariaLabel:'Remove '+f.file.name,disabled:busy,onclick:()=>{URL.revokeObjectURL(f.url);files.splice(i,1);reset();draw()}}),el('figcaption',{textContent:f.file.name}))));
+  $('#go').disabled=busy||!files.length;$('#clear').disabled=busy||!files.length;
+  $('#go').textContent=busy?'Analyzing…':`Analyze ${files.length} image${files.length==1?'':'s'}`;
+}
+function reset(){done=[];$('#results').hidden=$('#navres').hidden=true;$('#print').replaceChildren()}
+function add(list){
+  if(busy)return;const ok=[...list].filter(f=>/^image\/(png|jpeg)$/.test(f.type)),take=ok.slice(0,10-files.length);
+  $('#msg').textContent=take.length<list.length?'Some files were skipped. Only JPG or PNG, up to 10 images.':'';
+  if(take.length){files.push(...take.map(file=>({file,url:URL.createObjectURL(file)})));reset();draw()}
+}
+$('#drop').onclick=()=>$('#file').click();
+$('#drop').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();$('#file').click()}};
+$('#file').onchange=e=>{add(e.target.files);e.target.value=''};
+['dragover','dragleave','drop'].forEach(n=>$('#drop').addEventListener(n,e=>{e.preventDefault();$('#drop').classList.toggle('over',n=='dragover');if(n=='drop')add(e.dataTransfer.files)}));
+window.ondragover=window.ondrop=e=>e.preventDefault();
+$('#clear').onclick=()=>{files.forEach(f=>URL.revokeObjectURL(f.url));files=[];$('#msg').textContent='';reset();draw()};
+function report(d,slider){
+  const src=k=>'data:image/png;base64,'+d[k],heat=el('img',{className:'heat',src:src('heatmap'),alt:'Grad-CAM heatmap'});heat.style.opacity=.45;
+  const range=el('input',{type:'range',min:0,max:100,value:45,ariaLabel:'Heatmap opacity',oninput:e=>heat.style.opacity=e.target.value/100});
+  const right=slider?el('div',{},el('div',{className:'stack'},el('img',{src:src('original'),alt:''}),heat),el('label',{},'Heatmap opacity ',range)):el('img',{src:src('heatmap'),alt:'Grad-CAM heatmap'});
+  return el('article',{className:'box'},el('h3',{textContent:`${d.name}: ${names[d.grade]}`}),
+    el('p',{textContent:`Probability of KL2 or higher: ${pct(d.oa_probability)}${d.inverted?'. The image was inverted and has been corrected.':''}`}),
+    el('div',{className:'grid two'},el('img',{className:'orig',src:src('original'),alt:'Processed X-ray'}),right),
+    ...d.probs.map((p,i)=>{const b=el('i');b.style.width=pct(p);return el('div',{},`${names[i]}: ${pct(p)}`,el('div',{className:'bar'},b))}));
+}
+const show=d=>$('#detail').replaceChildren(report(d,true));
+$('#go').onclick=async()=>{
+  busy=true;reset();draw();const errors=[];
+  for(const [i,f] of files.entries()){
+    $('#msg').textContent=`Analyzing ${i+1} of ${files.length}…`;
+    try{const body=new FormData();body.append('image',f.file);
+      const r=await fetch('/predict',{method:'POST',body}),j=await r.json();
+      if(!r.ok)throw Error(j.error);done.push({...j,name:f.file.name})}
+    catch(e){errors.push(`${f.file.name}: ${e instanceof TypeError?'cannot reach the server. Check that server.py is running':e.message}`)}
+  }
+  busy=false;draw();$('#msg').textContent=errors.join(' | ');
+  if(!done.length)return;
+  $('#rows').replaceChildren(...done.map(d=>el('tr',{},el('td',{textContent:d.name}),el('td',{textContent:names[d.grade]}),el('td',{textContent:pct(d.probs[d.grade])}),el('td',{},el('button',{textContent:'View details',onclick:()=>show(d)})))));
+  show(done[0]);$('#results').hidden=$('#navres').hidden=false;$('#results').scrollIntoView();
+};
+$('#pdf').onclick=()=>window.print();
+window.onbeforeprint=()=>$('#print').replaceChildren(el('h2',{textContent:'Knee OA research report (not a medical diagnosis)'}),...done.map(d=>report(d,false)));
+function spy(){const s=[...document.querySelectorAll('section[id]')].filter(x=>!x.hidden&&x.getBoundingClientRect().top<160);
+  let id=s.length?s.at(-1).id:'';if(innerHeight+scrollY>=document.body.scrollHeight-4)id='disc';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+id))}
+addEventListener('scroll',spy,{passive:true});
+const person=(name,role)=>el('div',{className:'box'},el('h3',{textContent:name}),el('p',{textContent:role}));
+$('#guides').replaceChildren(person('Md. Showrov Hossen','Supervisor'),person('Md Al-Amin Mridha','Co-supervisor'));
+$('#people').replaceChildren(...['Fateha Binta Sharraf Tamanna','Esrat Jahan Rimi','Nure Jannat Sawda','Mst. Taslima Khatun'].map(n=>person(n,'Team member')));
+fetch('/status').then(r=>r.json()).then(j=>{if(!j.ready){$('#nomodel').textContent='Model file not found. Put best.pt into app/weights/.';$('#nomodel').hidden=false}}).catch(()=>{});
+fetch('/metrics').then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>{
+  $('#hAcc').textContent=pct(m.accuracy);$('#hQwk').textContent=m.qwk.toFixed(3);
+  $('#perfNote').textContent=`Held-out test set, ${m.n} images, seed 42.`;
+  $('#cards').replaceChildren(...[['Accuracy',pct(m.accuracy)],['Macro precision',pct(m.macro_precision)],['Macro recall',pct(m.macro_recall)],['Macro F1',pct(m.macro_f1)],['QWK',m.qwk.toFixed(3)]].map(([k,v])=>el('div',{className:'box'},k,el('div',{className:'big',textContent:v}))));
+  $('#cm').replaceChildren(el('tr',{},el('th'),...names.map(n=>el('th',{textContent:n}))),...m.confusion.map((row,i)=>el('tr',{},el('th',{textContent:names[i]}),...row.map((v,j)=>el('td',{textContent:v,className:i==j?'hit':''})))));
+}).catch(()=>$('#perfNote').textContent='Test results could not be loaded. Keep the results folder in the project.');
+</script></body></html>

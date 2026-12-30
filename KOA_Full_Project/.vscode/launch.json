@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1) User app: upload an X-ray (needs app/weights/best.pt)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/app/server.py",
+      "cwd": "${workspaceFolder}/app",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "2) Rebuild result tables from included results",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/knee_oa_xai/aggregate.py",
+      "args": [
+        "--out",
+        "${workspaceFolder}/results"
+      ],
+      "cwd": "${workspaceFolder}/src/knee_oa_xai",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "3) Extra paper statistics",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/analysis/paper_extra_stats.py",
+      "cwd": "${workspaceFolder}/analysis",
+      "console": "integratedTerminal"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+flask
+torch
+torchvision
+timm
+opencv-python-headless
+numpy
+pandas
+scipy
+scikit-learn
+scikit-image
+grad-cam

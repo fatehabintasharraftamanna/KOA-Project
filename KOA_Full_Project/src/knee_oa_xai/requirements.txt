@@ -1,0 +1,12 @@
+torch
+torchvision
+timm>=0.9.12
+grad-cam>=1.5.0
+lime>=0.2.0.1
+scikit-image
+scikit-learn
+scipy
+pandas
+tabulate
+opencv-python-headless
+matplotlib
