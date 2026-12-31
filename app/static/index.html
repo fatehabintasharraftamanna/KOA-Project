@@ -16,18 +16,39 @@
       --navy: #10263f;
       --pale: #f2f7f8;
       --line: #d8e3e7;
+      --background: #ffffff;
+      --surface: #ffffff;
+      --success-text: #06645f;
+      --success-surface: #eaf7f2;
+      --error-text: #9b2c20;
       --warning: #75440a;
       --warning-bg: #fff7e7;
-      --success-bg: #eaf7f2;
+      --focus: #39b6aa;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --space-16: 64px;
+      --space-20: 80px;
+      --type-body: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+      --radius-control: 10px;
       --radius: 16px;
+      --shadow-header: 0 4px 16px #10263f1a;
+      --shadow-card: 0 8px 28px #18364d0a;
+      --container-width: min(1120px, calc(100% - 40px));
+      --header-layer: 10;
       font-synthesis: none;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; scroll-padding-top: 88px; }
-    body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--background); color: var(--ink); font: var(--type-body); }
     a { color: var(--brand-dark); }
-    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
-    .topbar { position: sticky; inset-block-start: 0; z-index: 10; background: var(--navy); color: #fff; box-shadow: 0 4px 16px #10263f1a; }
+    .wrap { width: var(--container-width); margin-inline: auto; }
+    .topbar { position: sticky; inset-block-start: 0; z-index: var(--header-layer); background: var(--navy); color: #fff; box-shadow: var(--shadow-header); }
     .topbar-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
     .brand { color: white; text-decoration: none; display: flex; align-items: center; gap: 11px; font-weight: 720; letter-spacing: -.02em; }
     .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: white; background: var(--brand); font-size: 14px; }
@@ -51,10 +72,10 @@
     .button-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
     .button-primary:hover:not(:disabled) { background: var(--brand-dark); border-color: var(--brand-dark); }
     .button:disabled { opacity: .48; cursor: not-allowed; }
-    :focus-visible { outline: 3px solid #39b6aa; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
     .skip-link { position: fixed; top: 8px; left: 8px; z-index: 30; padding: 10px 14px; transform: translateY(-160%); border-radius: 8px; background: #fff; color: var(--navy); box-shadow: 0 2px 12px #0003; }
     .skip-link:focus { transform: translateY(0); }
-    .hero-card,.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 28px #18364d0a; }
+    .hero-card,.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-card); }
     .hero-card { padding: 25px; }
     .hero-card .label { display: block; margin-bottom: 12px; color: var(--brand-dark); font-size: 13px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
     .hero-card p { margin: 0; font-size: 15px; }
@@ -81,8 +102,8 @@
     .check-list li::before { content: "✓"; color: var(--brand-dark); font-weight: 800; }
     .status { min-height: 25px; margin: 14px 0 8px; color: var(--muted); font-size: 14px; }
     .status:empty { min-height: 0; margin: 0; }
-    .status.error { color: #9b2c20; }
-    .status.success { color: var(--brand-dark); }
+    .status.error { color: var(--error-text); }
+    .status.success { color: var(--success-text); }
     .model-warning { margin: 0 0 17px; padding: 13px 15px; border: 1px solid #efd8a6; border-radius: 10px; background: var(--warning-bg); color: var(--warning); font-size: 14px; }
     .thumbs { display: grid; grid-template-columns: repeat(auto-fill,minmax(145px,1fr)); gap: 12px; margin-top: 17px; }
     .thumb { position: relative; min-width: 0; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }

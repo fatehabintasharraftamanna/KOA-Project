@@ -6,6 +6,8 @@ For the project purpose, intended users, scope, requirements, schedule, team rol
 
 For the current frontend, backend, database/storage, API, and research-pipeline design, see the [system architecture design](system-architecture.md).
 
+For the local analyzer’s page inventory, design tokens, responsive rules, component states, Figma organization outline, and developer handoff, see the [UI design system and developer handoff](ui-design-specification.md). The [UI/UX review](ui-ux-design.md) records the checklist review, current flow, implementation refinements, and outstanding usability validation.
+
 The filenames indicate version labels such as `R2`, `Marked`, and `Blinded`. They do not establish a complete chronology, so no additional ordering is inferred here.
 
 ## Thesis versions

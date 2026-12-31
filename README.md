@@ -209,6 +209,8 @@ The local analyzer uses a single-page flow: understand the research tool, check 
 
 The [UI/UX Design Review and Improvement Record](documentation/ui-ux-design.md) maps the supplied checklist to the implemented page, records the current flow and provisional user needs, and separates completed refinements from follow-up work. Participant research, a Figma prototype, formal WCAG contrast audit, and device-based usability testing have not been completed or claimed.
 
+The [UI Design System and Developer Handoff](documentation/ui-design-specification.md) specifies this app’s pages, color and typography tokens, spacing, responsive grid, component variants, interaction states, Figma workspace organization, and implementation handoff. It is based on the actual single-page Flask interface; no dashboard, sign-in, or database screens are assumed.
+
 ## Repository structure
 
 ```text
@@ -223,6 +225,7 @@ The [UI/UX Design Review and Improvement Record](documentation/ui-ux-design.md) 
 │   ├── system-architecture.md
 │   ├── technology-stack-selection.md
 │   ├── ui-ux-design.md
+│   ├── ui-design-specification.md
 │   ├── thesis/
 │   ├── research-papers/
 │   ├── course-syllabus/
