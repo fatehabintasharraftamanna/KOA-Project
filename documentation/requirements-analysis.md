@@ -273,7 +273,7 @@ Planning total is approximately 82–141 person-days if roles are filled separat
 
 | Layer | Planned technology | Project use |
 | --- | --- | --- |
-| Research language and environment | Python 3.10+, virtual environment, pinned or recorded package versions | Reproducible scripts and notebooks. |
+| Research language and environment | Python 3.11–3.13 recommended, virtual environment, pinned or recorded package versions | Reproducible scripts and notebooks. See the development setup guide for current compatibility notes. |
 | Training | PyTorch, torchvision, timm, NumPy, pandas, scikit-learn, SciPy | Dataset pipeline, model training, evaluation, and statistical comparisons. |
 | Image and explanation work | OpenCV, scikit-image, Matplotlib, pytorch-grad-cam, LIME | Preprocessing, integrity review, visual explanations, and figures. |
 | Inference service | Flask, local Python process, `KOA_WEIGHTS` configuration | Local prediction endpoint and health/readiness endpoint. |

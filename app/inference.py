@@ -1,6 +1,8 @@
 """Model side of the app: loads best.pt once, returns KL probabilities and a Grad-CAM overlay."""
 import os, sys, base64, numpy as np, cv2, torch
+from dotenv import load_dotenv
 HERE = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(HERE, "..", ".env"))
 sys.path.insert(0, os.path.join(HERE, "..", "src", "knee_oa_xai"))
 WEIGHTS = os.environ.get("KOA_WEIGHTS", os.path.join(HERE, "weights", "best.pt"))
 _s = {}

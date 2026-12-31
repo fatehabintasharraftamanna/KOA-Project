@@ -164,12 +164,16 @@ Missing image fields return `400`, a missing checkpoint returns `503`, and an in
 
 ## Technologies
 
-- **Python 3.10+**, **PyTorch**, **torchvision**, and **timm**
+- **Python 3.11–3.13 (recommended)**, **PyTorch**, **torchvision**, and **timm**
 - **NumPy**, **pandas**, **SciPy**, **scikit-learn**, **scikit-image**, **OpenCV**, and **Matplotlib**
 - **pytorch-grad-cam** and **LIME**
 - **Flask** for the local inference API and a static **HTML/CSS/JavaScript** interface
 
 Dependency lists are maintained in [`requirements.txt`](requirements.txt), [`requirements-research.txt`](requirements-research.txt), and [`requirements-app.txt`](requirements-app.txt). There is no Node.js package configuration.
+
+## Development environment setup
+
+The [Development Environment Setup guide](documentation/development-environment-setup.md) covers GitHub cloning and branches, VS Code interpreter/debug profiles, Python virtual environments, app/research/dev dependencies, `.env` checkpoint configuration, tests, and project structure. `.env.example` is the tracked template; the real `.env`, datasets, checkpoints, and generated results are ignored by Git.
 
 ### Technology stack selection
 
@@ -217,7 +221,7 @@ The [UX Validation Report](documentation/ux-validation-report.md) records the ex
 
 ```text
 .
-├── .vscode/                 VS Code launch profiles
+├── .vscode/                 VS Code settings, launch profiles, extension suggestions
 ├── app/                     Flask server, inference adapter, static UI
 ├── assets/                  Original README project banner
 ├── datasets/                Local dataset location; source images are not included
@@ -228,6 +232,8 @@ The [UX Validation Report](documentation/ux-validation-report.md) records the ex
 │   ├── technology-stack-selection.md
 │   ├── ui-ux-design.md
 │   ├── ui-design-specification.md
+│   ├── development-environment-setup.md
+│   ├── ux-validation-report.md
 │   ├── thesis/
 │   ├── research-papers/
 │   ├── course-syllabus/
@@ -240,6 +246,8 @@ The [UX Validation Report](documentation/ux-validation-report.md) records the ex
 ├── requirements.txt         Full research dependencies
 ├── requirements-research.txt Research dependency subset
 ├── requirements-app.txt     Demo application dependencies
+├── requirements-dev.txt     Full dependencies plus pytest
+├── .env.example             Local checkpoint path template
 └── START_APP.bat            Windows demo launcher
 ```
 
@@ -254,41 +262,41 @@ The dataset is not stored in this repository. Expected layout:
 
 ## Installation and execution
 
-Use Python 3.10 or later. From the repository root:
+Use Python 3.11–3.13 for the documented setup. From the repository root on Windows:
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 ```
 
-On macOS/Linux, activate with `source .venv/bin/activate`. To use the app, install `requirements-app.txt`; the Windows launcher does this automatically. The research dependency subset is listed in `requirements-research.txt`.
+On macOS/Linux, use `python3.13 -m venv .venv` and `.venv/bin/python -m pip install -r requirements-dev.txt`. For the local app only, install `requirements-app.txt`; the Windows launcher does this automatically. Research-only dependencies are listed in `requirements-research.txt`. See the [full setup guide](documentation/development-environment-setup.md) for `.env`, VS Code, GitHub, test, dataset, and PyTorch notes.
 
 The public snapshot does not contain a model checkpoint. Obtain a compatible checkpoint only from an authorized source and configure it locally using `KOA_WEIGHTS` (see below).
 
 ### Run the Flask demo
 
-On Windows, run `START_APP.bat`. Otherwise, from the repository root:
+On Windows, run `START_APP.bat`. With the virtual environment already set up, you can also start the app directly:
 
-```text
-python -m pip install -r requirements-app.txt
-python app/server.py
+```powershell
+.\.venv\Scripts\python.exe app\server.py
 ```
+
+On macOS/Linux, run `.venv/bin/python app/server.py` from the repository root.
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Upload a supported knee X-ray to view the five KL probabilities, the KL2-or-higher probability, and a Grad-CAM overlay. The app also accepts the optional `KOA_WEIGHTS` environment variable for a compatible checkpoint path.
 
-The default checkpoint path is `app/weights/best.pt`, which is intentionally excluded from Git. Set `KOA_WEIGHTS` to an authorized compatible checkpoint:
+The default checkpoint path is `app/weights/best.pt`, which is intentionally excluded from Git. Copy `.env.example` to `.env` and set `KOA_WEIGHTS` to an authorized compatible checkpoint. PowerShell environment variables also work:
 
 ```powershell
 $env:KOA_WEIGHTS = "C:\path\to\authorized\best.pt"
-python app/server.py
+.\.venv\Scripts\python.exe app\server.py
 ```
 
 On macOS/Linux:
 
 ```text
-KOA_WEIGHTS=/path/to/authorized/best.pt python app/server.py
+KOA_WEIGHTS=/path/to/authorized/best.pt .venv/bin/python app/server.py
 ```
 
 Without a checkpoint, the application page can load, but prediction requests are unavailable.

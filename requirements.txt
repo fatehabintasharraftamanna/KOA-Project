@@ -1,6 +1,7 @@
 torch
 torchvision
 timm
+python-dotenv
 numpy
 pandas
 scipy
