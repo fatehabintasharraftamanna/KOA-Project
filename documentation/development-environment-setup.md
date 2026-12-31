@@ -88,7 +88,7 @@ The `app/weights/best.pt` file is ignored by Git. The public repository does not
 From the repository root:
 
 ```powershell
-.\.venv\Scripts\python.exe app\server.py
+.\.venv\Scripts\python.exe backend\server.py
 ```
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and sign in with the local account. If no compatible checkpoint exists, the page displays a model-not-ready message; predictions remain unavailable. In VS Code, use **Run local Flask analyzer** from Run and Debug. Stop the server with `Ctrl+C` in the terminal.
@@ -96,7 +96,7 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and sign in with the local a
 On macOS/Linux:
 
 ```bash
-.venv/bin/python app/server.py
+.venv/bin/python backend/server.py
 ```
 
 `START_APP.bat` is the Windows convenience launcher. It creates `.venv` when missing, installs app requirements, opens the local URL, and starts the Flask process.

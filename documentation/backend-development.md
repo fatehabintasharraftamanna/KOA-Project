@@ -11,14 +11,14 @@ flowchart LR
     Browser[Browser UI] -->|GET page, auth status| Flask[Flask server<br/>loopback only]
     Browser -->|POST login/logout| Session[Signed Flask session]
     Browser -->|GET status / POST predict| Guard[analyze permission guard]
-    Guard -->|temporary validated image| Inference[app/inference.py]
+    Guard -->|temporary validated image| Inference[backend/inference.py]
     Inference --> Model[Local checkpoint and PyTorch model]
     Model -->|probabilities, images, heatmap| Browser
 ```
 
 The browser keeps current analysis results in memory. The backend stores private prediction summaries in a local SQLite database, but does not store account passwords, image bytes, or uploaded filenames. Each upload is written to a temporary file for inference and removed when the request finishes.
 
-The public repository contains the app source, SQL migrations, query code, and reviewed documentation. Local database files, SQLite journals, database dumps/backups, and designated private storage directories are ignored by Git. The database defaults to `instance/koa_history.sqlite3`; `KOA_DATABASE_PATH` can point to a different private path. Only metadata and prediction summaries are saved.
+The backend and database implementation are separated into `backend/` and `database/`; these folders are excluded from the public repository. Local database files, SQLite journals, database dumps/backups, and designated private storage directories are also ignored by Git. The database defaults to `instance/koa_history.sqlite3`; `KOA_DATABASE_PATH` can point to a different private path. Only metadata and prediction summaries are saved.
 
 ## Authentication and authorization
 
@@ -54,7 +54,7 @@ The readiness endpoint checks that a checkpoint path exists; it does not prove t
 
 ## Database schema and migrations
 
-`app/database.py` uses Python's built-in `sqlite3`; no ORM or extra database package is required. Migration `001_initial_schema.sql` creates the tables and constraints. Migration `002_history_indexes.sql` adds indexes for recent owner history and grade aggregation. `schema_migrations` records each applied file so rerunning the migration command only applies pending versions.
+`database/database.py` uses Python's built-in `sqlite3`; no ORM or extra database package is required. Migration `001_initial_schema.sql` creates the tables and constraints. Migration `002_history_indexes.sql` adds indexes for recent owner history and grade aggregation. `schema_migrations` records each applied file so rerunning the migration command only applies pending versions.
 
 ```mermaid
 erDiagram
@@ -103,7 +103,7 @@ The database defaults to ignored `instance/koa_history.sqlite3`. `KOA_DATABASE_P
 The service uses Flask, `python-dotenv`, Pillow, and the existing PyTorch, torchvision, timm, OpenCV, NumPy, and Grad-CAM stack in `requirements-app.txt`. Configure `.env`, install the app requirements, then run:
 
 ```powershell
-.\.venv\Scripts\python.exe app\server.py
+.\.venv\Scripts\python.exe backend\server.py
 ```
 
 Open `http://127.0.0.1:5000`, sign in with the local account, and check the model readiness message. The model checkpoint is not distributed in the public repository.

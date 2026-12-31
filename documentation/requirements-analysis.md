@@ -184,7 +184,7 @@ The items below are possible additions identified during analysis. They are not 
 | Metrics and aggregation | `src/knee_oa_xai/metrics.py`, `aggregate.py` | FR-03, FR-12, FR-13 |
 | External evaluation | `src/knee_oa_xai/external.py` | FR-14 |
 | Explainability and ROI | `src/knee_oa_xai/xai.py`, `roi_tools.py` | FR-03, FR-15 |
-| Local inference service and interface | `app/server.py`, `app/inference.py`, `app/static/index.html` | FR-04 through FR-06, FR-16 |
+| Local inference service and interface | `backend/server.py`, `backend/inference.py`, `app/static/index.html` | FR-04 through FR-06, FR-16 |
 | Project and academic documentation | `README.md`, `kaggle/`, `documentation/`, `scripts/paper_extra_stats.py` | FR-07, QR-01, QR-05 |
 | Test coverage | `tests/test_core.py` | Existing metric, data, mapping, and weighting checks |
 

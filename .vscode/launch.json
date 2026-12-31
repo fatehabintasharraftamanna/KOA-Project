@@ -5,7 +5,7 @@
       "name": "Run local Flask analyzer",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/app/server.py",
+      "program": "${workspaceFolder}/backend/server.py",
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env",
       "console": "integratedTerminal",

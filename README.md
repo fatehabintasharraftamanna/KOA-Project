@@ -82,13 +82,13 @@ Flask serves the page and handles local authentication, readiness, and predictio
 
 ```mermaid
 flowchart TD
-    Browser[Browser page] --> Routes[Flask routes<br/>app/server.py]
+    Browser[Browser page] --> Routes[Flask routes<br/>backend/server.py]
     Routes --> Auth[GET /auth/status, POST /login, /logout]
     Routes --> Guard[Signed session and analyze permission]
     Guard --> Status[GET /status<br/>checkpoint path check]
     Guard --> Predict[POST /predict<br/>one validated image]
     Predict --> Temp[Temporary upload file]
-    Temp --> Adapter[Inference adapter<br/>app/inference.py]
+    Temp --> Adapter[Inference adapter<br/>backend/inference.py]
     Checkpoint[Local checkpoint<br/>KOA_WEIGHTS] --> Adapter
     Adapter --> Prep[Grayscale, inversion check,<br/>resize and normalization]
     Prep --> Model[ConvNeXt-Tiny<br/>five-class probabilities]
@@ -103,7 +103,7 @@ flowchart TD
 
 The local app uses SQLite for private analysis history. It stores batch timestamps/status, model label, item order, predicted KL grade, five class probabilities, OA probability, and inversion status. It does not store the uploaded image, original filename, or password. Browser results still stay in memory for the current page session; stored summaries can be read from the authenticated `/history` API and deleted by batch. Each uploaded image is temporarily written for inference and then deleted. The separate research workflow reads an authorized dataset and writes runs, checkpoints, metrics, and figures to a local `results/` directory.
 
-The GitHub repository remains public for the application source, documentation, and reviewed public materials. The live SQLite file and any local backups remain private: `.gitignore` excludes SQLite files, journals, dumps, and designated local data directories. Migration SQL and query code are source code and remain public. The database defaults to ignored `instance/koa_history.sqlite3`; set `KOA_DATABASE_PATH` to use another private local path.
+The Flask service and SQLite implementation are maintained in separate private repositories: [backend](https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_backend) and [database](https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_database). The matching local folders are ignored by this public repository. Users with access can clone both repositories into the project root before starting the optional local app. The live SQLite file and backups remain local and ignored; the default is `instance/koa_history.sqlite3`, configurable with `KOA_DATABASE_PATH`.
 
 ```mermaid
 flowchart LR
@@ -132,11 +132,11 @@ flowchart LR
     GitHub -.-> Results
 ```
 
-The migration SQL, query layer, and SQLite history APIs are public source; the populated SQLite file remains local/private. PostgreSQL with private object storage remains a future option for an approved hosted multi-user service. Earlier public Git commits do contain tracked versions of model checkpoints and research outputs, even though they are absent from the current tree.
+The migration SQL, query layer, and SQLite history APIs are stored in the private database repository; the populated SQLite file remains local and ignored. PostgreSQL with private object storage remains a future option for an approved hosted multi-user service.
 
 ### API architecture
 
-The browser and Flask server use a same-origin JSON API. The browser checks readiness on page load, then sends one multipart image request at a time. The current API endpoints are:
+The browser and Flask server use a same-origin JSON and multipart API. Sign-in, model readiness, batch creation, image predictions, batch completion, history refresh, and history deletion are connected. The [API Integration guide](documentation/api-integration.md) documents endpoint contracts, error responses, and data flow. The current API endpoints are:
 
 | Endpoint | Purpose | Current behavior |
 | --- | --- | --- |
@@ -237,7 +237,7 @@ The [UX Validation Report](documentation/ux-validation-report.md) records the ex
 ```text
 .
 ├── .vscode/                 VS Code settings, launch profiles, extension suggestions
-├── app/                     Flask server, SQLite query layer, inference adapter, static UI
++-- app/                     Public static UI assets
 ├── assets/                  Original README project banner
 ├── datasets/                Local dataset location; source images are not included
 ├── documentation/           Planning, architecture, thesis, and manuscript files
@@ -257,9 +257,10 @@ The [UX Validation Report](documentation/ux-validation-report.md) records the ex
 ├── kaggle/                  GPU notebook and training instructions
 ├── scripts/                 Additional paper statistics
 │   └── migrate_local_db.py  Apply pending local SQLite migrations
-├── migrations/              Public versioned SQL schema migrations
++-- backend/                 Private Flask API and inference service (separate repository)
++-- database/                Private SQLite access and schema migrations (separate repository)
 ├── src/knee_oa_xai/         Research, training, evaluation, and XAI code
-├── tests/                   Existing focused automated tests
++-- tests/                   Public research tests
 ├── requirements.txt         Full research dependencies
 ├── requirements-research.txt Research dependency subset
 ├── requirements-app.txt     Demo application dependencies
@@ -289,17 +290,24 @@ py -3.13 -m venv .venv
 
 On macOS/Linux, use `python3.13 -m venv .venv` and `.venv/bin/python -m pip install -r requirements-dev.txt`. For the local app only, install `requirements-app.txt`; the Windows launcher does this automatically. Research-only dependencies are listed in `requirements-research.txt`. See the [full setup guide](documentation/development-environment-setup.md) for `.env`, VS Code, GitHub, test, dataset, and PyTorch notes.
 
-The public snapshot does not contain a model checkpoint. Obtain a compatible checkpoint only from an authorized source and configure it locally using `KOA_WEIGHTS` (see below).
+The public snapshot does not contain private backend/database code or a model checkpoint. To run the optional app, clone the two private repositories into this project root (GitHub access is required):
+
+```powershell
+git clone https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_backend.git backend
+git clone https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_database.git database
+```
+
+Obtain a compatible checkpoint only from an authorized source and configure it locally using `KOA_WEIGHTS` (see below).
 
 ### Run the Flask demo
 
 On Windows, run `START_APP.bat`. With the virtual environment already set up, you can also start the app directly:
 
 ```powershell
-.\.venv\Scripts\python.exe app\server.py
+.\.venv\Scripts\python.exe backend\server.py
 ```
 
-On macOS/Linux, run `.venv/bin/python app/server.py` from the repository root.
+On macOS/Linux, run `.venv/bin/python backend/server.py` from the repository root.
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and sign in with the researcher account configured in `.env`. The app accepts a supported knee X-ray and returns the five KL probabilities, the KL2-or-higher probability, and a Grad-CAM overlay. Authentication setup commands and API details are in the [backend development guide](documentation/backend-development.md).
 
@@ -307,13 +315,13 @@ The default checkpoint path is `app/weights/best.pt`, which is intentionally exc
 
 ```powershell
 $env:KOA_WEIGHTS = "C:\path\to\authorized\best.pt"
-.\.venv\Scripts\python.exe app\server.py
+.\.venv\Scripts\python.exe backend\server.py
 ```
 
 On macOS/Linux:
 
 ```text
-KOA_WEIGHTS=/path/to/authorized/best.pt .venv/bin/python app/server.py
+KOA_WEIGHTS=/path/to/authorized/best.pt .venv/bin/python backend/server.py
 ```
 
 Keep `.env` private; it is ignored by Git. Without configured sign-in, the page shows setup guidance and prediction routes remain locked. Without a checkpoint, the signed-in page shows that predictions are unavailable.

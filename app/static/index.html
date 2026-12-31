@@ -131,6 +131,11 @@
     .remove { position: absolute; top: 13px; right: 13px; display: grid; place-items: center; width: 31px; height: 31px; padding: 0; border: 0; border-radius: 50%; background: #10263fe8; color: white; font-size: 19px; cursor: pointer; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
     .results-section { background: var(--pale); }
+    .history-section { background: var(--background); }
+    .history-summary { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+    .history-stat { min-width: 150px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+    .history-stat strong { display: block; font-size: 20px; }
+    .history-stat span { color: var(--muted); font-size: 13px; }
     .results-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
     .results-summary p { margin: 0; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: white; }
@@ -224,6 +229,7 @@
       <nav id="app-nav" aria-label="Main navigation" hidden>
         <a href="#upload">Analyze</a>
         <a href="#results" id="navres" hidden>Results</a>
+        <a href="#history">History</a>
         <a href="#method">How it works</a>
         <a href="#project">Project</a>
         <a href="#disc">Disclaimer</a>
@@ -300,6 +306,14 @@
         <div id="detail" class="result-detail"></div>
       </div>
     </section>
+    <section id="history" class="history-section" aria-labelledby="history-title">
+      <div class="wrap">
+        <div class="results-summary"><div><span class="eyebrow">Private local records</span><h2 id="history-title">Analysis history</h2><p>Saved summaries contain prediction values only. Uploaded images and filenames are not stored.</p></div><button id="history-refresh" class="button" type="button">Refresh history</button></div>
+        <div id="history-summary" class="history-summary" aria-label="History summary"></div>
+        <p id="history-message" class="status" role="status" aria-live="polite"></p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Started</th><th scope="col">Status</th><th scope="col">Images</th><th scope="col">Predicted grades</th><th scope="col">Action</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+      </div>
+    </section>
     <section id="method" class="method-section">
       <div class="wrap"><div class="section-head"><span class="eyebrow">Behind the result</span><h2>How the analysis works</h2><p>Each step describes the research prototype's current inference workflow.</p></div>
         <div class="method-grid">
@@ -337,11 +351,51 @@
         const data=await response.json();
         if(!response.ok)throw Error(data.error||'Could not check model readiness.');
         if(!data.ready){$('#nomodel').textContent='Model weights are not included. Copy .env.example to .env and set KOA_WEIGHTS to an authorized compatible checkpoint to enable predictions.';$('#nomodel').hidden=false}
-      }catch(error){$('#nomodel').textContent=error instanceof TypeError?'Cannot reach the local model service. Start app/server.py, then reload this page.':error.message;$('#nomodel').hidden=false}
+      }catch(error){$('#nomodel').textContent=error instanceof TypeError?'Cannot reach the local model service. Start backend/server.py, then reload this page.':error.message;$('#nomodel').hidden=false}
     }
     async function enterWorkspace(){
       $('#auth-gate').hidden=true;$('#workspace').hidden=false;$('#app-footer').hidden=false;$('#app-nav').hidden=false;$('#logout').hidden=false;
       await checkModelStatus();
+      if($('#auth-gate').hidden)await refreshHistory();
+    }
+    async function refreshHistory(){
+      const message=$('#history-message'),rows=$('#history-rows'),summary=$('#history-summary');
+      message.className='status';message.textContent='Loading saved history…';
+      try{
+        const [historyResponse,summaryResponse]=await Promise.all([
+          fetch('/history?limit=20',{credentials:'same-origin',headers:{Accept:'application/json'}}),
+          fetch('/history/summary',{credentials:'same-origin',headers:{Accept:'application/json'}})
+        ]);
+        const [historyData,summaryData]=await Promise.all([historyResponse.json(),summaryResponse.json()]);
+        if(historyResponse.status===401||summaryResponse.status===401){clearSessionData();showAuthGate('Your session expired. Sign in again to continue.');return}
+        if(!historyResponse.ok)throw Error(historyData.error||'Could not load saved history.');
+        if(!summaryResponse.ok)throw Error(summaryData.error||'Could not load the history summary.');
+        const counts=summaryData.grade_counts||{};
+        summary.replaceChildren(
+          el('div',{className:'history-stat'},el('strong',{textContent:String(summaryData.prediction_count||0)}),el('span',{textContent:'saved predictions'})),
+          el('div',{className:'history-stat'},el('strong',{textContent:summaryData.mean_oa_probability==null?'—':pct(summaryData.mean_oa_probability)}),el('span',{textContent:'mean KL2+ probability'})),
+          el('div',{className:'history-stat'},el('strong',{textContent:names.map((name,index)=>`${name.split(' ')[0]} ${counts[String(index)]||0}`).join(' · ')}),el('span',{textContent:'predictions by grade'}))
+        );
+        const items=historyData.items||[];
+        if(!items.length){rows.replaceChildren(el('tr',{},el('td',{colSpan:5,textContent:'No saved analyses yet.'}))) }
+        else rows.replaceChildren(...items.map(item=>{
+          const grades=item.predictions.map(prediction=>names[prediction.predicted_grade]||`KL${prediction.predicted_grade}`).join(', ')||'No predictions';
+          const remove=el('button',{className:'button',type:'button',textContent:'Delete',ariaLabel:'Delete saved analysis from '+new Date(item.started_at).toLocaleString(),onclick:()=>deleteHistory(item.id)});
+          return el('tr',{},el('td',{textContent:new Date(item.started_at).toLocaleString()}),el('td',{textContent:item.status}),el('td',{textContent:`${item.succeeded} of ${item.expected_count}`}),el('td',{textContent:grades}),el('td',{},remove));
+        }));
+        message.textContent=items.length?'Showing the latest saved analyses.':'History is empty.';
+      }catch(error){message.className='status error';message.textContent=error instanceof TypeError?'Could not reach the local history API. Make sure the backend is running.':error.message}
+    }
+    async function deleteHistory(batchId){
+      if(!window.confirm('Delete this saved analysis and its prediction summaries?'))return;
+      const message=$('#history-message');message.className='status';message.textContent='Deleting saved analysis…';
+      try{
+        const response=await fetch(`/history/${encodeURIComponent(batchId)}`,{method:'DELETE',credentials:'same-origin',headers:{Accept:'application/json'}});
+        const data=await response.json();
+        if(response.status===401){clearSessionData();showAuthGate('Your session expired. Sign in again to continue.');return}
+        if(!response.ok)throw Error(data.error||'Could not delete this saved analysis.');
+        await refreshHistory();
+      }catch(error){message.className='status error';message.textContent=error instanceof TypeError?'Could not reach the local history API. Make sure the backend is running.':error.message}
     }
     async function checkAuthentication(){
       try{
@@ -351,7 +405,7 @@
         if(!data.configured){showAuthGate('Authentication is not configured. Copy .env.example to .env, create a password hash and session secret using the development setup guide, then restart the app.','setup');return}
         if(data.authenticated){await enterWorkspace();return}
         showAuthGate('Sign in with the local researcher account configured in .env.');
-      }catch(error){showAuthGate(error instanceof TypeError?'Cannot reach the local app. Start app/server.py and reload this page.':error.message,'login',true)}
+      }catch(error){showAuthGate(error instanceof TypeError?'Cannot reach the local app. Start backend/server.py and reload this page.':error.message,'login',true)}
     }
     function clearSessionData(){files.forEach(file=>URL.revokeObjectURL(file.url));files=[];done=[];reset();draw();$('#msg').textContent=''}
     $('#login-form').onsubmit=async event=>{
@@ -361,7 +415,7 @@
         const data=await response.json();
         if(!response.ok){showAuthGate(data.error||'Could not sign in.',data.code==='AUTH_NOT_CONFIGURED'?'setup':'login',true);return}
         $('#login-form').reset();await enterWorkspace();
-      }catch(error){showAuthGate(error instanceof TypeError?'Cannot reach the local app. Check that app/server.py is running.':error.message,'login',true)}
+      }catch(error){showAuthGate(error instanceof TypeError?'Cannot reach the local app. Check that backend/server.py is running.':error.message,'login',true)}
       finally{button.disabled=false;button.textContent='Sign in'}
     };
     $('#password-toggle').onclick=()=>{const field=$('#password'),show=field.type==='password';field.type=show?'text':'password';$('#password-toggle').textContent=show?'Hide':'Show';$('#password-toggle').setAttribute('aria-pressed',String(show))};
@@ -419,11 +473,13 @@
       try{const response=await fetch(`/analysis-batches/${encodeURIComponent(batchId)}/complete`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({failure_count:errors.length})});const data=await response.json();if(!response.ok)errors.push(data.error||'Could not finalize local history.')}
       catch{errors.push('Could not finalize local history.')}
       busy=false;draw();$('#msg').className='status'+(errors.length?' error':done.length?' success':'');$('#msg').textContent=errors.length?`Completed ${done.length} of ${files.length} images. ${errors.join(' · ')}`:`Analysis complete. ${done.length} image${done.length===1?'':'s'} ready to review.`;
+      await refreshHistory();
       if(!done.length)return;
       $('#rows').replaceChildren(...done.map((d,i)=>{const button=el('button',{className:'button',textContent:'View details',ariaLabel:'View prediction details for '+d.name,onclick:()=>show(d,i)});button.setAttribute('aria-pressed','false');return el('tr',{},el('td',{textContent:d.name}),el('td',{},el('span',{className:'grade-pill',textContent:names[d.grade]})),el('td',{textContent:pct(d.probs[d.grade])}),el('td',{},button))}));
       show(done[0],0);$('#results').hidden=$('#navres').hidden=false;$('#results').scrollIntoView({behavior:'smooth',block:'start'});
     };
     $('#pdf').onclick=()=>window.print();
+    $('#history-refresh').onclick=refreshHistory;
     window.onbeforeprint=()=>$('#print').replaceChildren(el('h2',{textContent:'Knee OA research report · Not a medical diagnosis'}),...done.map(d=>report(d,false)));
     function spy(){const s=[...document.querySelectorAll('section[id]')].filter(x=>!x.hidden&&x.getBoundingClientRect().top<150);let id=s.length?s.at(-1).id:'';if(innerHeight+scrollY>=document.body.scrollHeight-4)id='disc';document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id))}
     addEventListener('scroll',spy,{passive:true});

@@ -21,7 +21,7 @@ flowchart LR
     Browser[Browser<br/>static HTML, CSS, JavaScript]
     Flask[Flask app<br/>127.0.0.1:5000]
     API[Routes<br/>/, /auth/status, /login, /logout,<br/>/status, /predict]
-    Adapter[Inference adapter<br/>app/inference.py]
+    Adapter[Inference adapter<br/>backend/inference.py]
     Prep[Image read and preprocessing<br/>grayscale, inversion, resize, normalize]
     Model[ConvNeXt-Tiny<br/>soft-label 5-class checkpoint]
     Explain[Grad-CAM heatmap]
@@ -108,18 +108,18 @@ flowchart TD
 
 ### 4.1 Flask service and inference layers
 
-`app/server.py` starts a Flask development server bound to `127.0.0.1:5000`. It serves the static page, checks a locally configured researcher login, and exposes authenticated readiness and prediction routes. `app/inference.py` is the model adapter. It resolves the checkpoint path from `KOA_WEIGHTS` or the default `app/weights/best.pt` path. See the [backend development guide](backend-development.md) for route contracts and request validation.
+`backend/server.py` starts a Flask development server bound to `127.0.0.1:5000`. It serves the static page, checks a locally configured researcher login, and exposes authenticated readiness and prediction routes. `backend/inference.py` is the model adapter. It resolves the checkpoint path from `KOA_WEIGHTS` or the default `app/weights/best.pt` path. See the [backend development guide](backend-development.md) for route contracts and request validation.
 
 The adapter loads the model lazily onto CPU and caches it in process memory after the first inference. The current application model is ConvNeXt-Tiny with a five-class soft-label head. It reads an image in grayscale, checks for a likely inversion, applies the research preprocessing pipeline, calculates class probabilities, selects the highest-probability grade, and creates a Grad-CAM heatmap.
 
 ```mermaid
 flowchart TD
-    HTTP[HTTP request] --> Route[Flask route in app/server.py]
+    HTTP[HTTP request] --> Route[Flask route in backend/server.py]
     Route --> Check[Check image field and checkpoint path]
     Check -->|Missing image| E400[400 JSON error]
     Check -->|Checkpoint path missing| E503[503 JSON error]
     Check -->|Inputs present| Save[Save upload to OS temporary path]
-    Save --> Adapter[app/inference.py]
+    Save --> Adapter[backend/inference.py]
     Adapter --> Load[Lazy-load and cache model]
     Load --> Read[OpenCV grayscale read]
     Read --> Invert[Detect and correct inversion]
@@ -183,7 +183,7 @@ flowchart LR
 
 ### 5.2 Current schema and relationships
 
-`migrations/001_initial_schema.sql` creates the tables below. `migrations/002_history_indexes.sql` adds indexes for owner history and grade aggregation. `app/database.py` records applied versions in `schema_migrations` and runs parameterized reads, inserts, completion updates, aggregation, and owner-scoped deletes.
+`database/001_initial_schema.sql` creates the tables below. `database/002_history_indexes.sql` adds indexes for owner history and grade aggregation. `database/database.py` records applied versions in `schema_migrations` and runs parameterized reads, inserts, completion updates, aggregation, and owner-scoped deletes.
 
 | Table | Key fields | Relationship and purpose |
 | --- | --- | --- |
@@ -372,8 +372,8 @@ The trained checkpoint can be supplied to the local app through `KOA_WEIGHTS`. T
 ## 10. Source files
 
 - Frontend: `app/static/index.html`
-- API and local server: `app/server.py`
-- Model loading and inference: `app/inference.py`
+- API and local server: `backend/server.py`
+- Model loading and inference: `backend/inference.py`
 - Training configuration and mappings: `src/knee_oa_xai/config.py`
 - Data preparation: `src/knee_oa_xai/data.py` and `integrity.py`
 - Models and objectives: `src/knee_oa_xai/models.py` and `losses.py`

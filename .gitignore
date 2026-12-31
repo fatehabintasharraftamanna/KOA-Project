@@ -65,3 +65,7 @@ documentation/references/*
 !documentation/references/.gitkeep
 documentation/supplementary-materials/*
 !documentation/supplementary-materials/.gitkeep
+
+# Private app and database implementation lives in separate private repositories.
+/backend/
+/database/

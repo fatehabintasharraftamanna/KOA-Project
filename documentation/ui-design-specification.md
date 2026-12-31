@@ -121,7 +121,7 @@ The sign-in gate has labeled username/password fields and a password visibility 
 | --- | --- | --- |
 | Initial load | Checkpoint ready | No blocking warning; upload controls become available. |
 | Initial load | No checkpoint | Warning explains that a compatible local checkpoint is required and names `KOA_WEIGHTS`. Prediction is unavailable. |
-| Initial load | Service unreachable | Plain message tells the user to start `app/server.py` and reload. |
+| Initial load | Service unreachable | Plain message tells the user to start `backend/server.py` and reload. |
 | Select files | Invalid type or more than 10 | Keep accepted images; state what was skipped or that the 10-image limit was reached. |
 | Queue | One or more selections | Show previews, filenames, per-file remove, Clear, and count-aware Analyze label. |
 | Analyze | Busy | Disable queue mutations; button says “Analyzing…”; announce sequential image progress and advance a native progress bar after every request. |

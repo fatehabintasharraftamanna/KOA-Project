@@ -6,6 +6,8 @@ For the project purpose, intended users, scope, requirements, schedule, team rol
 
 For the current frontend, backend, database/storage, API, and research-pipeline design, see the [system architecture design](system-architecture.md).
 
+The browser-to-Flask request flow, endpoint contracts, error behavior, and data handling are documented in [API Integration](api-integration.md).
+
 For GitHub cloning, VS Code, Python environments, dependency profiles, local environment variables, and running this project, see the [development environment setup guide](development-environment-setup.md).
 
 For the local Flask server, configured researcher login, route permissions, upload checks, and request/response behavior, see the [backend development guide](backend-development.md).
