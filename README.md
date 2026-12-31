@@ -51,6 +51,10 @@ The timeline, milestones, risk register, technology plan, and budget assumptions
 - Generate saliency explanations and optional ROI-localization analyses.
 - Run an optional local Flask inference interface when an authorized compatible checkpoint is supplied.
 
+## Third-party integrations
+
+The active external platforms are GitHub for public and private source repositories and Kaggle Notebooks for GPU-backed research runs. The demo's image analysis stays in the local Flask/PyTorch process; it does not send radiographs to an external AI provider. Email, payment, maps, and analytics integrations are not part of the current workflow. See the [third-party integration decisions and data-flow plan](documentation/third-party-integrations.md).
+
 ## System architecture
 
 The project has an offline research pipeline and an optional local inference app. The diagrams below show the current implementation. The complete design and future options are in the [system architecture document](documentation/system-architecture.md).

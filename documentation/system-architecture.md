@@ -350,11 +350,13 @@ flowchart LR
 
 The trained checkpoint can be supplied to the local app through `KOA_WEIGHTS`. This handoff is a file path configuration, not a connection from the app to the training pipeline or a database.
 
-## 8. Security, privacy, and reliability boundaries
+## 8. Third-party and privacy boundaries
 
-- The current server binds to `127.0.0.1`, and the app is intended for local research use.
-- Uploads are written to a temporary path and removed after inference. The code does not persist prediction history.
-- The current working tree excludes raw datasets, checkpoint files, and generated results. Earlier public commits include tracked checkpoint and research-result versions. Ignore rules and later deletion commits do not remove those versions from public Git history.
+- The demo binds to `127.0.0.1`. Browser image requests go to the same-origin Flask service; inference runs locally with PyTorch.
+- Uploaded image files are held temporarily for inference and removed after processing. Local SQLite stores batch and prediction summaries, not image bytes or original filenames.
+- Kaggle Notebooks are used for the documented research workflow. Dataset access must be authorized; credentials and notebook secrets must not be committed to Git. Review output and sharing settings before exporting artifacts.
+- GitHub hosts the public project and separate private backend/database repositories. The current public tree excludes private source, but earlier public commits may still expose previously tracked files and artifacts.
+- No email, payment, maps, analytics, or hosted AI API is connected. The decision and adoption gates are documented in [Third-Party Integrations](third-party-integrations.md).
 - The interface disclaimer communicates that output is not a diagnosis. Model explanation maps are not validated clinical findings.
 - A hosted service would need a new deployment threat model, access controls, image handling policy, logging/retention rules, and production operations plan before implementation.
 
@@ -363,10 +365,11 @@ The trained checkpoint can be supplied to the local app through `KOA_WEIGHTS`. T
 | Decision | Current answer | Revisit when |
 | --- | --- | --- |
 | Frontend framework | Static HTML/CSS/JavaScript, no build step. | A confirmed need for complex multi-page state or a maintained component system appears. |
-| Backend | Flask local service. | Hosting, concurrent users, or production operations are approved. |
-| Database | None. Browser memory for live session; filesystem for offline research artifacts. | User asks for durable history, shared users, or a workflow that requires querying prior analyses. |
+| Backend | Flask local service and in-process PyTorch inference. | Hosting, concurrent users, or production operations are approved. |
+| Database | Private local SQLite stores batch and prediction summaries. | Shared users, governed central storage, or durable multi-device history is approved. |
 | Model serving | One lazy-loaded process-local model from a configured checkpoint. | Measured throughput or hardware requirements need a separate inference service. |
-| API transport | Same-origin JSON API with base64 PNG outputs. | Larger payloads, batch throughput, or external clients justify a versioned binary/URL response contract. |
+| External platforms | GitHub for source; Kaggle Notebooks for research compute. No external app API calls. | An approved user workflow requires a named provider and reviewed data flow. |
+| API transport | Same-origin JSON and multipart API with base64 PNG outputs. | Larger payloads, batch throughput, or external clients justify a versioned binary/URL response contract. |
 | Deployment boundary | Localhost only. | A network-accessible deployment is explicitly approved and security controls are designed. |
 
 ## 10. Source files
