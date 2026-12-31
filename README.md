@@ -163,7 +163,7 @@ Future work could include independent multi-site validation, calibration and sub
 
 ## Academic Documentation
 
-See the [academic document index](documentation/README.md) for the supplied thesis, manuscript, and reviewer-response files. The [requirements analysis](documentation/requirements-analysis.md) records the project purpose, intended users, scope, and current requirements.
+See the [academic document index](documentation/README.md) for the supplied thesis, manuscript, and reviewer-response files. The [requirements analysis and project plan](documentation/requirements-analysis.md) records the project purpose, scope, features, schedule, team roles, risks, and technology budget.
 
 ## Academic and medical-use disclaimer
 

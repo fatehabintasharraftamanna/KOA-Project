@@ -189,3 +189,144 @@ The items below are possible additions identified during analysis. They are not 
 The current core is the research pipeline, reproducibility, accurate limitations, and local inference when an authorized checkpoint is available. Candidate additions C-01 through C-06 address the most direct gaps in reliability and experiment traceability. Calibration, uncertainty, expanded validation, and ROI annotation practice are research improvements. Hosted access, authentication, exports, and localization depend on a confirmed product audience and data-handling requirements.
 
 No candidate in Section 13 should be treated as approved scope until it is selected in the next planning step.
+
+## 16. Overall project plan
+
+This plan covers the research pipeline, local demonstration app, research reporting, and public repository as one project. It plans completion and verification of the current prototype. It does not plan a clinical product or assume that a hosted service is required.
+
+### 16.1 Planning basis and assumptions
+
+- The codebase, local inference interface, research scripts, academic files, and repository structure already exist. The plan is for integration, verification, and completion rather than a greenfield build.
+- The data and compatible model checkpoint are not in the public repository. Their access, permissions, availability, and storage location must be confirmed before compute work starts.
+- A full default experiment grid means 25 backbone/loss combinations at the first seed and up to 10 further runs for the selected loss per backbone at two additional seeds. A small pilot run should measure actual runtime before cloud use is estimated.
+- The proposed schedule is 16 working weeks after scope and access approval. It assumes one research lead can coordinate part-time specialist support. Dataset access delays, ethics review, unavailable GPU quota, and journal review can extend the calendar.
+- Role estimates are effort ranges, not assigned staff or payroll rates. One person may cover multiple roles.
+- No paid cloud service, publication fee, dataset purchase, or hardware purchase is approved by this document.
+
+### 16.2 Project goal and success measures
+
+Deliver a reproducible research package for five-class KL grading that includes:
+
+1. A documented, authorized dataset workflow with clear inclusion, exclusion, and split definitions.
+2. A complete comparison of the planned model and loss grid, selected through validation data, with results reported using class-sensitive and ordinal metrics.
+3. Statistical uncertainty and an independent-dataset evaluation when an appropriate labeled dataset is available.
+4. Explainability and optional ROI analyses with the limits of those methods described.
+5. A locally runnable demonstration interface when a compatible checkpoint is available.
+6. A public repository with organized code and documents, a reproducibility guide, and clear research-only limitations.
+
+Success is measured by completion of the milestone acceptance gates in Section 16.4, not by a target accuracy chosen in advance. Research findings and performance targets must be set from the approved study protocol and reported data.
+
+### 16.3 Scope and planned feature releases
+
+| Release | Scope | Included features | Excluded from this release |
+| --- | --- | --- | --- |
+| Research baseline | Establish the trustworthy experimental basis. | Dataset provenance and integrity checks, documented split level, preprocessing, default experiment grid, reproducible run configuration, metrics, confidence intervals, and comparisons. | Public raw images, unsupported claims of patient-level separation, and clinical decision use. |
+| Research evaluation | Check performance and explanations. | Internal test evaluation, independent labeled-dataset evaluation where available, error analysis, XAI methods, ROI analysis when reviewed labels exist, and limitations. | General claims of broad hospital or population generalization without supporting data. |
+| Local demo | Make a research checkpoint easier to inspect. | Local Flask service, image validation, checkpoint compatibility, probabilities, predicted KL grade, Grad-CAM view, status/errors, and printable output. | Hosted multi-user service, patient record integration, diagnosis, or treatment advice. |
+| Public research package | Make the project understandable and reproducible. | Setup guide, data-use and environment notes, method/result documentation, manuscript and thesis index, requirements traceability, and versioned release notes. | Redistribution of datasets, unapproved checkpoints, or unreviewed patient-level outputs. |
+
+Calibration, uncertainty-based abstention, PDF mirrors, structured exports, formal accessibility conformance, authentication, and hosted deployment remain candidate additions. They need a scope decision before implementation.
+
+### 16.4 Deliverables and milestone gates
+
+| Milestone | Required deliverable | Acceptance gate |
+| --- | --- | --- |
+| M0: Plan and governance | Approved research question, scope, data-access record, split protocol, roles, and compute plan. | Data owner and supervisor confirm that the intended use and data path are authorized. |
+| M1: Data baseline | Dataset manifest, class/split counts, preprocessing record, integrity report, and reviewed split definition. | Missing or excluded images and near-duplicate/inversion findings are documented; split level and identifier limits are explicit. |
+| M2: Reproducible baseline | Environment record, pilot timing, first-seed runs, and baseline metrics. | A second run using the recorded configuration reproduces the expected workflow and produces reviewable outputs. Numerical tolerance should be recorded after the pilot rather than invented before it. |
+| M3: Experiment comparison | Complete default grid or a documented approved reduction, validation-based selection, seed runs, aggregate tables, confidence intervals, and confusion matrices. | Selection uses validation metrics; test data are not used to choose a model or tune hyperparameters. All skipped or failed runs are recorded. |
+| M4: Generalization and explanation | External evaluation when eligible data exist, error analysis, XAI results, and ROI results only when reviewed boxes are available. | Dataset differences, uncertainty, label limits, and explanation limitations are reported with results. |
+| M5: Local app verification | Checkpoint compatibility handling, server-side image validation, API checks, browser workflow review, and app instructions. | Missing checkpoint, invalid file, successful inference, and partial batch failure states are checked. No claim of clinical readiness is made. |
+| M6: Research package | Final methods/results documentation, reporting checklist review, public repository index, version information, and release notes. | Claims match generated outputs, public files have approved distribution status, and remaining limitations are visible. |
+
+### 16.5 Proposed timeline
+
+The schedule is a planning estimate for 16 working weeks. Research dependencies and reviewer turnaround can extend it.
+
+| Weeks | Workstream | Main work | Gate or output |
+| --- | --- | --- | --- |
+| 1–2 | Scope and governance | Confirm target question, data rights, protocol, dataset split level, compute access, collaborators, and reporting checklist. | M0 approved. |
+| 3–4 | Data and baseline | Run integrity audit; verify label mapping and preprocessing; measure a pilot run; record environment and dataset fingerprint. | M1 and M2 baseline. |
+| 5–8 | Training experiments | Run stage-one grid, inspect failures, select each backbone's loss on validation results, and run additional seeds. | M3 experiment results. |
+| 9–10 | Statistics and generalization | Aggregate results, bootstrap intervals, paired model comparison, error analysis, and independent-dataset evaluation if data are available. | M4 evaluation tables and limitations. |
+| 11–12 | Explainability and ROI | Run CAM/LIME studies, sanity checks, agreement and faithfulness measures; review ROI annotation protocol and run localization only if labels are approved. | M4 explanation package. |
+| 13–14 | Local app and QA | Validate upload/error behavior, checkpoint compatibility, status flow, result presentation, and interface accessibility basics. | M5 app verification record. |
+| 15–16 | Reporting and release | Reconcile manuscript claims with outputs, complete reporting checklist, update repository documents, archive approved artifacts, and tag a release. | M6 research package. |
+
+Workstreams can overlap when they do not depend on an unfinished gate. Model training must not start against an unverified dataset or without approved data access. App work can proceed against a mock checkpoint-independent interface while an authorized checkpoint is unavailable.
+
+### 16.6 Team roles and effort estimate
+
+| Role | Main responsibility | Estimated effort |
+| --- | --- | ---: |
+| Project supervisor / sponsor | Approves scope and research protocol, reviews decisions, resolves resource constraints, and signs off on final claims. | 4–8 person-days |
+| Research lead / project manager | Maintains requirements, schedule, decision log, experiment plan, manuscript alignment, and repository release. | 18–28 person-days |
+| ML and data engineer | Owns dataset processing, model runs, metrics, experiment manifests, XAI workflows, and technical fixes. | 35–55 person-days |
+| Data steward | Records dataset provenance, access rights, split identifiers, data handling, and approved output sharing. May be combined with research lead if qualified. | 5–10 person-days |
+| Domain reviewer | Reviews KL grading context, inclusion/exclusion decisions, and ROI annotation guidance where available. This role does not imply clinical use of model predictions. | 4–10 person-days |
+| App and QA engineer | Reviews Flask/API behavior, input validation, usability, accessibility, and automated integration coverage. | 10–18 person-days |
+| Research editor / reproducibility reviewer | Checks manuscript methods and results against outputs and relevant reporting checklists. | 6–12 person-days |
+
+Planning total is approximately 82–141 person-days if roles are filled separately. In a student project, roles can overlap, and supervisor/domain-review effort may be in-kind. The estimate excludes journal review and major new data collection.
+
+### 16.7 Technology plan
+
+| Layer | Planned technology | Project use |
+| --- | --- | --- |
+| Research language and environment | Python 3.10+, virtual environment, pinned or recorded package versions | Reproducible scripts and notebooks. |
+| Training | PyTorch, torchvision, timm, NumPy, pandas, scikit-learn, SciPy | Dataset pipeline, model training, evaluation, and statistical comparisons. |
+| Image and explanation work | OpenCV, scikit-image, Matplotlib, pytorch-grad-cam, LIME | Preprocessing, integrity review, visual explanations, and figures. |
+| Inference service | Flask, local Python process, `KOA_WEIGHTS` configuration | Local prediction endpoint and health/readiness endpoint. |
+| User interface | Static HTML, CSS, and JavaScript | Local image selection, result review, explanations, and print output. |
+| Experiment compute | Kaggle GPU as the no-cost first option where quota and availability permit; local GPU/CPU for suitable work; metered cloud GPU only as an approved fallback. | Training, XAI, and evaluation. |
+| Versioning and public documentation | Git/GitHub, Markdown, Word files retained as supplied | Code history, issue tracking, documentation, and public academic material index. |
+
+Keep large generated outputs, raw datasets, and checkpoints out of ordinary Git unless their distribution has been reviewed. Use an approved research storage location for working artifacts and record paths, hashes, access, and retention. GitHub's repository guidance recommends small repositories and suggests Git LFS for larger binary assets. Current manuscript files are below GitHub's 100 MiB per-file hard limit, but binary history still increases repository size.
+
+### 16.8 Technology budget
+
+The following is an estimate for planning only. It is not permission to purchase services. USD figures are used because the cited cloud price sheet is listed in USD. Local taxes, billing currency conversion, region, storage, networking, and machine fees can change the actual charge.
+
+| Cost item | Baseline plan | Contingency / estimate |
+| --- | --- | --- |
+| GitHub public repository and documentation | USD 0 incremental software cost on GitHub Free for a personal account, assuming no paid add-ons are selected. | Review current account plan and any optional CI usage before adding paid services. |
+| Kaggle GPU notebooks | USD 0 direct charge when available free quota is sufficient. | GPU availability and weekly quota are limited, so schedule and runtime cannot be guaranteed. |
+| Paid GPU fallback | USD 0 committed in the baseline. | Capacity-planning example: 100–300 NVIDIA T4 GPU-hours at the listed USD 0.35 per GPU-hour is USD 35–105 for the GPU attachment alone. VM CPU/RAM, disk, network, regional price, and taxes are additional. Measure a pilot first and use the provider calculator for a real estimate. |
+| Dataset hosting | USD 0 in the public repository plan. | Any approved private storage, transfer, or backup cost is unknown until dataset size, location, and policy are confirmed. |
+| Software licenses | USD 0 assumed for listed open-source dependencies. | Check each dependency's license and any institutional license requirements before redistribution or deployment. |
+| Personnel | Not priced. | Use the role effort estimate in Section 16.6 and the institution's approved rates if a cash budget is required. |
+| Publication and dissemination | Not priced. | Journal fees, printing, travel, and conference charges depend on a selected venue and are outside the current technology estimate. |
+
+**Baseline technology cash budget: USD 0**, assuming existing equipment and sufficient no-cost compute quota. **Paid compute contingency: USD 35–105 GPU-only** for the illustrative 100–300 hour range, plus unpriced VM and storage charges. A measured pilot and regional quote are required before setting a final not-to-exceed amount. No paid compute should be started until the project owner approves that amount.
+
+### 16.9 Risk register and response
+
+| Risk | Likelihood / impact | Response and owner |
+| --- | --- | --- |
+| Dataset access or redistribution permissions are incomplete. | Medium / High | Data steward records source, permitted use, retention, and sharing limits before analysis or release. |
+| Patient/study identifiers are unavailable, so split-level leakage cannot be established. | Medium / High | Report the actual split level and identifier limitation. Do not claim patient-level independence without evidence. |
+| GPU quota, queue, or session limits interrupt the experiment grid. | High / Medium | Pilot first, checkpoint runs, keep resumable outputs, schedule usage, and request paid fallback approval only if needed. |
+| Long experiment duration produces incomplete comparisons. | Medium / High | Pre-register a staged grid, track run status, report deviations, and do not silently omit failed or unfinished configurations. |
+| Results vary across seeds or datasets. | High / Medium | Report seed-level values, intervals, external performance, and domain-shift limitations. Avoid selecting a model based on the test set. |
+| Grade labels or ROI boxes are inconsistent. | Medium / High | Document annotation guidance and reviewer process; report agreement or limitations if multiple raters are available. |
+| XAI overlays are interpreted as clinical evidence. | Medium / High | Keep research-only notices adjacent to outputs and explain that heatmaps show model sensitivity rather than validated anatomy. |
+| Checkpoint exists but is incompatible or corrupt. | Medium / Medium | Add a load/compatibility readiness check and test missing, invalid, and incompatible checkpoint states before release. |
+| Upload inputs are malformed or unusually large. | Medium / Medium | Add server-side type, decode, size, and dimension validation before accepting app use beyond local demonstration. |
+| Public repository accumulates large binary files or sensitive outputs. | Medium / High | Keep raw data and generated per-image outputs in approved storage; review every public artifact; consider release or LFS only when justified. |
+| Manuscript names do not establish a trustworthy version order. | Medium / Medium | Preserve supplied filenames and record an owner-confirmed version map before asserting chronology. |
+
+### 16.10 Research reporting and governance
+
+Use the [CLAIM 2024 update](https://pmc.ncbi.nlm.nih.gov/articles/PMC11304031/) as a medical-imaging AI reporting checklist and [TRIPOD+AI](https://www.bmj.com/content/385/bmj-2023-078378) as a prediction-model reporting guide where applicable. These checklists are reporting aids. They do not certify study validity or clinical readiness.
+
+Before a public release, record the dataset sources, sample counts, inclusion/exclusion rules, split level, preprocessing, model selection process, metrics and uncertainty, limitations, and availability of code/data/checkpoints. Review personal information and third-party rights in manuscripts and supplemental files. Keep claims tied to generated results and separate internal test evaluation from genuinely independent external evaluation.
+
+### 16.11 Planning references
+
+- [CLAIM 2024 update, Checklist for Artificial Intelligence in Medical Imaging](https://pmc.ncbi.nlm.nih.gov/articles/PMC11304031/) — reporting guidance for medical-imaging AI studies.
+- [TRIPOD+AI statement, BMJ 2024](https://www.bmj.com/content/385/bmj-2023-078378) — reporting guidance for clinical prediction-model studies using AI methods.
+- [Kaggle notebook documentation](https://www.kaggle.com/docs/notebooks) and [efficient GPU usage](https://www.kaggle.com/docs/efficient-gpu-usage) — hosted notebook setup, free accelerator availability, and quota constraints.
+- [GitHub plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans) and [repository limits](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits) — public repository and repository size planning.
+- [Google Cloud GPU pricing](https://cloud.google.com/products/compute/gpus-pricing) — reference for the illustrative T4 GPU-hour cost; full VM, disk, and network costs are additional.
+
+Pricing and hosted compute availability were checked on 1 January 2027. Re-check the provider price sheet and account quota before making any spending decision.
