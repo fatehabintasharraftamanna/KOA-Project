@@ -171,6 +171,18 @@ Missing image fields return `400`, a missing checkpoint returns `503`, and an in
 
 Dependency lists are maintained in [`requirements.txt`](requirements.txt), [`requirements-research.txt`](requirements-research.txt), and [`requirements-app.txt`](requirements-app.txt). There is no Node.js package configuration.
 
+### Technology stack selection
+
+The stack report compares the requested React/Next.js, Node.js, Django, Laravel, PostgreSQL, MySQL, and MongoDB options with the technologies already used in this project. It records what is implemented separately from conditional recommendations:
+
+| Layer | Implemented now | Selection |
+| --- | --- | --- |
+| Frontend | Static HTML, CSS, JavaScript | Keep for the local prototype; consider React if the UI expands into multiple complex workflows. Next.js is deferred. |
+| Backend | Python Flask + PyTorch inference | Keep Flask for direct integration with the Python model. Django is the preferred listed alternative if a larger Python web app is approved; Node.js and Laravel are not current project dependencies. |
+| Database | None | Keep no database while durable history is out of scope. PostgreSQL is the conditional recommendation if persistent relational records are approved; MySQL and MongoDB are evaluated alternatives. |
+
+These are selection decisions and future options, not claims that the named frameworks or databases have been installed. Read the full [Technology Stack Selection Report](documentation/technology-stack-selection.md) for the comparison, criteria, conditional target architecture, adoption gates, and references. The broader [requirements analysis and project plan](documentation/requirements-analysis.md) also records the project’s technology and compute plan.
+
 ## Model architectures
 
 The research code constructs these backbones through `timm`:
@@ -203,6 +215,7 @@ The XAI code includes Grad-CAM, Grad-CAM++, Score-CAM, and LIME workflows. Optio
 │   ├── README.md             Index of supplied academic documents
 │   ├── requirements-analysis.md
 │   ├── system-architecture.md
+│   ├── technology-stack-selection.md
 │   ├── thesis/
 │   ├── research-papers/
 │   ├── course-syllabus/
