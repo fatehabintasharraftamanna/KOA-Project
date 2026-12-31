@@ -104,8 +104,8 @@ These are current CSS breakpoints/layout rules, not a claim of testing on every 
 | Primary/secondary button | Primary, secondary/outline, hover, focus, active, disabled, loading | Native `<button>` or link according to action; minimum height 46px; disabled while a run is active. Text communicates the action. |
 | Upload target | Idle, hover, keyboard focus, drag-over, disabled/busy | Browse on click/Enter/Space; accept JPG/PNG; visible format and max-count hint; associated file input. |
 | File preview | Selected, remove focus, busy-disabled | Image alt includes filename; filename caption; remove control names the file. Queue is a labeled list. |
-| Notice/status | Info/readiness, warning/no checkpoint, progress, success, partial error | Text explains state and next step; live status uses polite announcements; state is not color-only. |
-| Result table | Filled, narrow viewport, partial failure | Semantic header cells; details button includes image-specific accessible name; scroll stays inside table wrapper. |
+| Notice/status/progress | Info/readiness, warning/no checkpoint, per-image status, native batch progress, success, partial error | Text explains state and next step; live status uses polite announcements; progress has a programmatic name; state is not color-only. |
+| Result table | Filled, narrow viewport, partial failure, selected detail | Semantic header cells; details button includes image-specific accessible name and `aria-pressed`; scroll stays inside table wrapper. |
 | Grade badge | KL0–KL4 | Label includes grade name; not color-only. |
 | Probability meter | Values 0–100%, selected prediction | Named meter includes accessible min/max/current and visible percentage. |
 | Image comparison | Original, heatmap overlay, opacity control | Meaningful image alternatives; slider has visible/programmatic label; slider has keyboard support. |
@@ -124,7 +124,7 @@ There is no current dropdown, checkbox, radio group, toggle, modal, pagination, 
 | Initial load | Service unreachable | Plain message tells the user to start `app/server.py` and reload. |
 | Select files | Invalid type or more than 10 | Keep accepted images; state what was skipped or that the 10-image limit was reached. |
 | Queue | One or more selections | Show previews, filenames, per-file remove, Clear, and count-aware Analyze label. |
-| Analyze | Busy | Disable queue mutations; button says “Analyzing…”; announce sequential image progress. |
+| Analyze | Busy | Disable queue mutations; button says “Analyzing…”; announce sequential image progress and advance a native progress bar after every request. |
 | Analyze | Full success | Show explicit completion count, result table, first detail, probabilities, and overlay. |
 | Analyze | Partial success | Show completed/total count and named failures; retain successful result details. |
 | Analyze | All fail | Show named errors, leave queue available for correction and retry, and do not show an empty result table. |

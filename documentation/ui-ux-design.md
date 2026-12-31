@@ -88,6 +88,8 @@ flowchart TD
 - Exposed numeric probability bars as named meters while preserving visible percentages.
 - Named each “View details” action with its image filename.
 - Replaced a blank successful-run message with a completion count; partial failures now report how many images finished and include the per-file errors.
+- Added a native batch progress bar and marked the currently selected result-detail action with `aria-pressed`.
+- Updated the no-checkpoint notice to explain the new `.env.example` → `.env` setup.
 
 ## 7. Workflow and handoff status
 

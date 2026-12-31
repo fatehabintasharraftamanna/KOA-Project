@@ -209,7 +209,7 @@ The XAI code includes Grad-CAM, Grad-CAM++, Score-CAM, and LIME workflows. Optio
 
 ## UI/UX and accessibility
 
-The local analyzer uses a single-page flow: understand the research tool, check model readiness, select and review images, analyze them, inspect per-image probabilities and Grad-CAM, then print a report. The interface supports responsive layouts, keyboard-operable upload, visible focus, screen-reader status feedback, previews and removal, progress, success/partial-error feedback, readable probability values, reduced-motion preferences, and a persistent research-only disclaimer. This update adds a skip link, clearer keyboard guidance, accessible list/meter semantics, image-specific detail labels, and explicit completion counts.
+The local analyzer uses a single-page flow: understand the research tool, check model readiness, select and review images, analyze them, inspect per-image probabilities and Grad-CAM, then print a report. The interface supports responsive layouts, keyboard-operable upload, visible focus, screen-reader status feedback, previews and removal, a batch progress bar, success/partial-error feedback, selectable result details, readable probability values, reduced-motion preferences, and a persistent research-only disclaimer. Its checkpoint notice links users to `.env.example` setup guidance.
 
 The [UI/UX Design Review and Improvement Record](documentation/ui-ux-design.md) maps the supplied checklist to the implemented page, records the current flow and provisional user needs, and separates completed refinements from follow-up work. Participant research, a Figma prototype, formal WCAG contrast audit, and device-based usability testing have not been completed or claimed.
 

@@ -18,12 +18,14 @@
 3. Used Flask’s test client to smoke-check page delivery, readiness, missing upload, no-checkpoint behavior, and response/temporary-file cleanup with a stub inference adapter.
 4. Calculated contrast ratios for selected token pairs from the CSS, found a weak focus-ring color, changed it to a two-tone dark/white indicator, and recalculated key pairs.
 5. Reviewed the responsive CSS breakpoints and the analysis flow in code.
+6. After the frontend development update, checked inline JavaScript syntax with Node, checked for duplicate HTML IDs, and reran the existing project tests.
 
 The browser access host was unavailable, and PyTorch is not installed in this environment. Therefore no live Chrome viewport, screen-reader session, Lighthouse/WAVE scan, or real model prediction was run. The stubbed inference route check verifies Flask response shape and cleanup only; it does not validate model correctness or visual browser behavior. No participant interviews or usability sessions were conducted, and no satisfaction feedback is claimed.
 
 ## 3. Results summary
 
 - Existing test suite: **7 passed** in 15.26 seconds. Pytest emitted a cache warning because it could not write `.pytest_cache`; this did not fail a test.
+- Latest frontend iteration: inline JavaScript syntax **passed**, no duplicate HTML IDs were found, and the existing suite was rerun with **7 passed** in 2.55 seconds.
 - Route smoke checks: `GET /` returned `200`; `/status` without weights returned `200` with `ready: false`; `/predict` without a file returned `400`; `/predict` without a checkpoint returned `503`; stubbed inference returned `200` with five probabilities, and the temporary upload was removed.
 - Focus indicator: initial teal `#39B6AA` against white measured **2.49:1**. It was replaced by a dark `#10263F` outline plus white outer ring. Selected post-change pairs measured **15.32:1** (dark/white), **15.32:1** (white/navy), and **4.92:1** (white/brand teal).
 - Other selected pairs measured: body/white **14.99:1**, muted/white **5.85:1**, muted/soft surface **5.42:1**, link/white **7.01:1**, warning/warning surface **7.62:1**, error/white **7.57:1**, and table heading/table surface **7.27:1**.
@@ -42,12 +44,12 @@ These are calculations for selected solid-color pairs, not a full WCAG audit. Gr
 | 6 | Responsive UX | **Partial** | CSS has desktop/tablet/mobile breakpoints and internal table scrolling. No actual device or browser viewport was available for visual validation. |
 | 7 | Form validation | **Partial** | Browser accepts JPG/PNG and limits queue to 10; route rejects a missing file. Server-side byte-size, decoded format, and dimension validation are still absent. There are no login/contact forms. |
 | 8 | Error handling | **Partial** | `400` missing-image and `503` missing-checkpoint responses were checked; app code has unreachable-server and per-file recovery messages. No live network interruption or dedicated 404/500 browser screen was tested. |
-| 9 | Feedback and interactions | **Partial** | Progress and success/partial-error copy were reviewed; stub route confirms response and temp-file cleanup. Hover, drag/drop, slider, print dialog, and actual clicks were not tested in browser. |
+| 9 | Feedback and interactions | **Partial** | Native batch progress, success/partial-error copy, selected-result `aria-pressed`, and checkpoint setup guidance are in code; inline JS syntax passed. Stub route confirms response and temp-file cleanup. Hover, drag/drop, slider, print dialog, and actual clicks were not tested in browser. |
 | 10 | Cognitive load | **Inspected** | One primary task, three-step summary, concise file guidance, and no unnecessary account/dashboard controls. Not participant-tested. |
 | 11 | Content clarity | **Inspected** | Labels state format/count, action, readiness, predicted grade, probabilities, and non-clinical limits. No comprehension study. |
 | 12 | Consistency | **Inspected** | Shared CSS tokens and repeated button/card patterns are documented; source review only. |
 | 13 | User trust | **Partial** | App explains local inference and temporary-upload deletion and keeps research-only warning visible. No formal privacy policy or hosted-service controls exist or are claimed. |
-| 14 | Performance perception | **Partial** | Sequential per-image progress is present; route/page smoke response completed locally. No Lighthouse or slow-network profile. |
+| 14 | Performance perception | **Partial** | Native per-request progress and polite status text are present; route/page smoke response completed locally. No Lighthouse or slow-network profile. |
 | 15 | Empty states | **Partial** | No-checkpoint notice and hidden-until-success results were inspected and `/status` returned not-ready. Browser visual presentation was unavailable. |
 | 16 | User satisfaction | **Blocked** | No user feedback was collected. |
 | 17 | Task completion | **Partial** | Route-level flow reached a stubbed successful response and cleaned its upload. End-to-end success with a real checkpoint and user remains unverified. |
