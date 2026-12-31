@@ -51,6 +51,10 @@ The timeline, milestones, risk register, technology plan, and budget assumptions
 - Generate saliency explanations and optional ROI-localization analyses.
 - Run an optional local Flask inference interface when an authorized compatible checkpoint is supplied.
 
+## Testing and quality assurance
+
+The current automated suite covers research-core units, database validation, Flask/API behavior, static UI contracts, and an API-to-SQLite end-to-end workflow with stubbed inference. Run it with `python -m pytest -q -p no:cacheprovider`. See the [Testing and QA report](documentation/testing-and-qa.md) for results and limits.
+
 ## Third-party integrations
 
 The active external platforms are GitHub for public and private source repositories and Kaggle Notebooks for GPU-backed research runs. The demo's image analysis stays in the local Flask/PyTorch process; it does not send radiographs to an external AI provider. Email, payment, maps, and analytics integrations are not part of the current workflow. See the [third-party integration decisions and data-flow plan](documentation/third-party-integrations.md).

@@ -10,6 +10,8 @@ The browser-to-Flask request flow, endpoint contracts, error behavior, and data 
 
 The current GitHub/Kaggle touchpoints, local model boundary, and adoption gates for email, payment, maps, analytics, and hosted AI are documented in [Third-Party Integrations](third-party-integrations.md).
 
+Automated unit, integration, system/API, static UI, and stubbed end-to-end test coverage and known validation limits are recorded in [Testing and Quality Assurance](testing-and-qa.md).
+
 For GitHub cloning, VS Code, Python environments, dependency profiles, local environment variables, and running this project, see the [development environment setup guide](development-environment-setup.md).
 
 For the local Flask server, configured researcher login, route permissions, upload checks, and request/response behavior, see the [backend development guide](backend-development.md).

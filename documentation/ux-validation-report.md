@@ -4,7 +4,7 @@
 **Validation date:** 2027-01-01
 **Scope:** `app/static/index.html` and the local Flask routes used by its one-page analyze flow.
 
-This report's route findings are a historical snapshot from before the local login and upload-validation update. Current backend behavior is covered by `tests/test_server.py` and [backend development documentation](backend-development.md).
+This UI-focused report is supplemented by the current [Testing and QA report](testing-and-qa.md). Flask and database tests use the private backend test suite; UI contract checks live in the public `tests/` folder.
 
 ## 1. Validation goals
 
@@ -16,19 +16,19 @@ This report's route findings are a historical snapshot from before the local log
 ## 2. Method and environment
 
 1. Reviewed the current page, UI specification, and documented API architecture.
-2. Ran the existing project test suite: `python -m pytest tests -q`.
+2. Ran the current project test suite: `python -m pytest -q -p no:cacheprovider`.
 3. Used Flask’s test client to smoke-check page delivery, readiness, missing upload, no-checkpoint behavior, and response/temporary-file cleanup with a stub inference adapter.
 4. Calculated contrast ratios for selected token pairs from the CSS, found a weak focus-ring color, changed it to a two-tone dark/white indicator, and recalculated key pairs.
 5. Reviewed the responsive CSS breakpoints and the analysis flow in code.
-6. After the frontend development update, checked inline JavaScript syntax with Node, checked for duplicate HTML IDs, and reran the existing project tests.
+6. Checked inline JavaScript syntax with Node and added automated static UI contract checks for duplicate IDs, accessible upload controls, page landmarks, and same-origin API paths.
 
 The browser access host was unavailable, and PyTorch is not installed in this environment. Therefore no live Chrome viewport, screen-reader session, Lighthouse/WAVE scan, or real model prediction was run. The stubbed inference route check verifies Flask response shape and cleanup only; it does not validate model correctness or visual browser behavior. No participant interviews or usability sessions were conducted, and no satisfaction feedback is claimed.
 
 ## 3. Results summary
 
-- Existing test suite: **7 passed** in 15.26 seconds. Pytest emitted a cache warning because it could not write `.pytest_cache`; this did not fail a test.
-- Latest frontend iteration: inline JavaScript syntax **passed**, no duplicate HTML IDs were found, and the existing suite was rerun with **7 passed** in 2.55 seconds.
-- Route smoke checks: `GET /` returned `200`; `/status` without weights returned `200` with `ready: false`; `/predict` without a file returned `400`; `/predict` without a checkpoint returned `503`; stubbed inference returned `200` with five probabilities, and the temporary upload was removed.
+- Current automated suite: **24 passed** (see the Testing and QA report for the exact command and category breakdown). Pytest cache was disabled for this run.
+- Frontend source checks: inline JavaScript syntax **passed** and automated UI contract tests check duplicate IDs, accessible upload controls, page landmarks, and same-origin API paths.
+- Route checks: `GET /` returned `200`; a stubbed missing-checkpoint state returned `ready: false`; missing/unsupported/oversized/invalid uploads returned `400`/`415`/`413`/`422`; stubbed inference returned `200` with five probabilities, and temporary uploads were removed on success and invalid-image errors.
 - Focus indicator: initial teal `#39B6AA` against white measured **2.49:1**. It was replaced by a dark `#10263F` outline plus white outer ring. Selected post-change pairs measured **15.32:1** (dark/white), **15.32:1** (white/navy), and **4.92:1** (white/brand teal).
 - Other selected pairs measured: body/white **14.99:1**, muted/white **5.85:1**, muted/soft surface **5.42:1**, link/white **7.01:1**, warning/warning surface **7.62:1**, error/white **7.57:1**, and table heading/table surface **7.27:1**.
 
@@ -44,7 +44,7 @@ These are calculations for selected solid-color pairs, not a full WCAG audit. Gr
 | 4 | Visual hierarchy | **Inspected** | Hero CTA, upload heading, result summary, and disclaimer order match the task sequence in source. No participant first-click test or screenshot review was possible. |
 | 5 | Accessibility | **Partial** | Skip link, keyboard upload instructions, named controls, live status, numeric values, and focus indicator are in code. Selected text contrast pairs pass 4.5:1; no live screen reader or complete WCAG audit. |
 | 6 | Responsive UX | **Partial** | CSS has desktop/tablet/mobile breakpoints and internal table scrolling. No actual device or browser viewport was available for visual validation. |
-| 7 | Form validation | **Partial** | Browser accepts JPG/PNG and limits queue to 10; route rejects a missing file. Server-side byte-size, decoded format, and dimension validation are still absent. There are no login/contact forms. |
+| 7 | Form validation | **Partial** | Browser accepts JPG/PNG and limits the queue to 10; server-side request size, media type, and invalid-decoded-image response behavior are covered by route checks. Actual Pillow/model validation remains unverified in this environment. There are no login/contact forms. |
 | 8 | Error handling | **Partial** | `400` missing-image and `503` missing-checkpoint responses were checked; app code has unreachable-server and per-file recovery messages. No live network interruption or dedicated 404/500 browser screen was tested. |
 | 9 | Feedback and interactions | **Partial** | Native batch progress, success/partial-error copy, selected-result `aria-pressed`, and checkpoint setup guidance are in code; inline JS syntax passed. Stub route confirms response and temp-file cleanup. Hover, drag/drop, slider, print dialog, and actual clicks were not tested in browser. |
 | 10 | Cognitive load | **Inspected** | One primary task, three-step summary, concise file guidance, and no unnecessary account/dashboard controls. Not participant-tested. |
@@ -65,8 +65,8 @@ These are calculations for selected solid-color pairs, not a full WCAG audit. Gr
 | UX-02 | No participant task completion or satisfaction evidence is available. | Medium: actual ease-of-use remains unknown. | Recruit 3–5 representative research users, observe the tasks below, and record completion/errors/feedback. Owner: research lead. | Not run. |
 | UX-03 | Browser automation host unavailable; mobile/tablet/desktop layout cannot be confirmed visually here. | Medium: CSS rules exist but rendered behavior is unverified. | Open local app in supported browsers at 390px, 768px, and 1280px widths; capture evidence and fix overflow/overlap. Owner: app/QA engineer. | Not run. |
 | UX-04 | PyTorch absent, so the real inference adapter cannot be loaded in this environment. | Medium: model output and actual image workflow are unverified. | Repeat with an authorized compatible checkpoint in the project environment. Owner: ML/data engineer. | Stubbed route passed; real inference not run. |
-| UX-05 | Server does not enforce upload size, decoded image validity, or dimensions. | High before any non-local exposure; not a blocker for the current usability prototype. | Add server-side limits and consistent `413`/`415`/`422` responses before hosting or broader use. Owner: backend engineer. | Open; this is a known architecture gap. |
-| UX-06 | Pytest could not write its cache directory in this workspace. | Low; tests themselves passed. | Re-run when workspace permissions permit or disable pytest cache for a clean run. Owner: developer/QA. | 7 tests passed with one cache warning. |
+| UX-05 | Real model-backed image format/dimension validation has not run in this environment. | Medium before any broader use. | Keep `413`/`415`/`422` route behavior covered and verify decoded-image checks with the actual inference dependencies. Owner: backend engineer. | Stubbed route behavior passed; real image/model validation remains open. |
+| UX-06 | No live browser viewport or screen-reader session is available in the current QA setup. | Medium for UI assurance. | Add browser-driven checks when a browser automation runtime and real app environment are available. Owner: app/QA engineer. | Static UI contract and JavaScript syntax checks pass; rendered browser behavior remains open. |
 
 ## 6. Suggested participant scenarios
 
