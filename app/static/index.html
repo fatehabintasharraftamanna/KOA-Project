@@ -23,7 +23,7 @@
       --error-text: #9b2c20;
       --warning: #75440a;
       --warning-bg: #fff7e7;
-      --focus: #39b6aa;
+      --focus: #10263f;
       --space-1: 4px;
       --space-2: 8px;
       --space-3: 12px;
@@ -72,7 +72,7 @@
     .button-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
     .button-primary:hover:not(:disabled) { background: var(--brand-dark); border-color: var(--brand-dark); }
     .button:disabled { opacity: .48; cursor: not-allowed; }
-    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
     .skip-link { position: fixed; top: 8px; left: 8px; z-index: 30; padding: 10px 14px; transform: translateY(-160%); border-radius: 8px; background: #fff; color: var(--navy); box-shadow: 0 2px 12px #0003; }
     .skip-link:focus { transform: translateY(0); }
     .hero-card,.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-card); }
@@ -89,7 +89,7 @@
     .upload-main { min-width: 0; }
     .drop { display: grid; place-items: center; min-height: 220px; padding: 28px; border: 2px dashed #a9c2c7; border-radius: var(--radius); background: var(--pale); text-align: center; cursor: pointer; transition: border-color .15s,background .15s,transform .15s; }
     .drop:hover,.drop.over { border-color: var(--brand); background: #eaf7f5; }
-    .drop:focus-visible { outline: 3px solid #39b6aa; outline-offset: 3px; }
+    .drop:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
     .upload-icon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 15px; background: #dff1ee; color: var(--brand-dark); font-size: 25px; }
     .drop strong { display: block; margin-bottom: 2px; font-size: 17px; }
     .drop span { color: var(--muted); font-size: 14px; }

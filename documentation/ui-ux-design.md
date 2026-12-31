@@ -106,3 +106,5 @@ flowchart TD
 ## 8. Follow-up verification
 
 Before a broader release, check the page at representative phone/tablet/desktop widths, verify keyboard-only operation and focus order, inspect screen-reader announcements, measure text/control contrast against an agreed WCAG target, and run short task-based sessions with intended research users. Also address server-side image type, byte-size, and decoded-dimension checks before accepting uploads beyond trusted localhost use. These checks are planned and are not reported as completed here.
+
+The code-level and route checks completed for this iteration, including the focus-indicator contrast fix, are recorded in the [UX validation report](ux-validation-report.md).

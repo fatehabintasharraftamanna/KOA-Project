@@ -51,9 +51,9 @@ The tokens below reflect the live CSS values in `app/static/index.html`. Hex val
 | `color.warning-text` | `#75440A` | Model notice and research disclaimer. |
 | `color.warning-surface` | `#FFF7E7` | Warning background. |
 | `color.error-text` | `#9B2C20` | Error text; always paired with an explanation. |
-| `color.focus` | `#39B6AA` | Keyboard focus outline. |
+| `color.focus` | `#10263F` | Inner keyboard focus outline, with a white outer ring for visibility on dark/brand surfaces. |
 
-Use semantic status words and symbols as well as color. A red/green fill must not be the only indicator. A formal contrast calculation against WCAG 2.2 AA has not yet been recorded; verify all foreground/background pairs before claiming conformance. The page currently has a light theme only.
+Use semantic status words and symbols as well as color. A red/green fill must not be the only indicator. Selected key foreground/background pairs were calculated during UX validation; see the [UX validation report](ux-validation-report.md). This is not a complete formal WCAG audit. The page currently has a light theme only.
 
 ### Typography
 

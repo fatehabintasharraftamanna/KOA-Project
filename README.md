@@ -211,6 +211,8 @@ The [UI/UX Design Review and Improvement Record](documentation/ui-ux-design.md) 
 
 The [UI Design System and Developer Handoff](documentation/ui-design-specification.md) specifies this app’s pages, color and typography tokens, spacing, responsive grid, component variants, interaction states, Figma workspace organization, and implementation handoff. It is based on the actual single-page Flask interface; no dashboard, sign-in, or database screens are assumed.
 
+The [UX Validation Report](documentation/ux-validation-report.md) records the existing test-suite and Flask route smoke-check results, selected contrast calculations, the focus-ring fix, and the validation work still blocked by unavailable browser/model/user sessions. It does not claim participant testing or complete WCAG validation.
+
 ## Repository structure
 
 ```text
