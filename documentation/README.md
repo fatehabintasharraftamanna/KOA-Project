@@ -12,6 +12,8 @@ The current GitHub/Kaggle touchpoints, local model boundary, and adoption gates 
 
 Automated unit, integration, system/API, static UI, and stubbed end-to-end test coverage and known validation limits are recorded in [Testing and Quality Assurance](testing-and-qa.md).
 
+The [Security and Performance Validation report](security-performance-validation.md) records tested data-protection and access-control behavior, response hardening, runtime limitations, and performance/responsive checks still needed.
+
 For GitHub cloning, VS Code, Python environments, dependency profiles, local environment variables, and running this project, see the [development environment setup guide](development-environment-setup.md).
 
 For the local Flask server, configured researcher login, route permissions, upload checks, and request/response behavior, see the [backend development guide](backend-development.md).

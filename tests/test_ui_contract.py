@@ -65,3 +65,10 @@ def test_ui_uses_expected_same_origin_api_contract():
     for endpoint in ["/auth/status", "/login", "/logout", "/status", "/analysis-batches", "/predict", "/history?limit=20", "/history/summary"]:
         assert endpoint in script
     assert "fetch('https://" not in script and 'fetch("https://' not in script
+
+
+def test_responsive_breakpoints_and_reduced_motion_rules_exist():
+    css = PAGE.read_text(encoding="utf-8")
+    for breakpoint in ["850px", "650px", "390px"]:
+        assert f"@media (max-width: {breakpoint})" in css
+    assert "@media (prefers-reduced-motion: reduce)" in css
