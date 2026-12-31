@@ -52,6 +52,8 @@
     .button-primary:hover:not(:disabled) { background: var(--brand-dark); border-color: var(--brand-dark); }
     .button:disabled { opacity: .48; cursor: not-allowed; }
     :focus-visible { outline: 3px solid #39b6aa; outline-offset: 3px; }
+    .skip-link { position: fixed; top: 8px; left: 8px; z-index: 30; padding: 10px 14px; transform: translateY(-160%); border-radius: 8px; background: #fff; color: var(--navy); box-shadow: 0 2px 12px #0003; }
+    .skip-link:focus { transform: translateY(0); }
     .hero-card,.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 28px #18364d0a; }
     .hero-card { padding: 25px; }
     .hero-card .label { display: block; margin-bottom: 12px; color: var(--brand-dark); font-size: 13px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
@@ -73,6 +75,7 @@
     .file-help { margin: 11px 0 0; font-size: 13px; }
     .upload-aside { padding: 20px; background: var(--pale); border: 1px solid var(--line); border-radius: var(--radius); }
     .upload-aside h3 { margin-bottom: 12px; }
+    .privacy-note { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
     .check-list { list-style: none; padding: 0; margin: 0; }
     .check-list li { display: flex; gap: 9px; margin: 9px 0; color: var(--muted); font-size: 14px; }
     .check-list li::before { content: "✓"; color: var(--brand-dark); font-weight: 800; }
@@ -171,6 +174,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">KOA</span><span>Knee OA Analyzer</span></a>
@@ -184,6 +188,7 @@
     </div>
   </header>
   <main id="top">
+    <span id="main-content" tabindex="-1"></span>
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
@@ -206,25 +211,26 @@
         <p class="model-warning" id="nomodel" role="status" hidden></p>
         <div class="upload-layout">
           <div class="upload-main">
-            <div id="drop" class="drop" role="button" tabindex="0" aria-label="Choose JPG or PNG knee X-ray images">
-              <div><span class="upload-icon" aria-hidden="true">↑</span><strong>Drop images here or browse files</strong><span>JPG or PNG · up to 10 images</span></div>
+            <div id="drop" class="drop" role="button" tabindex="0" aria-controls="file" aria-label="Choose JPG or PNG knee X-ray images">
+              <div><span class="upload-icon" aria-hidden="true">↑</span><strong>Drop images here or browse files</strong><span>JPG or PNG · up to 10 images. Press Enter or Space to browse.</span></div>
             </div>
-            <input id="file" type="file" accept="image/png,image/jpeg" multiple hidden>
-            <p id="msg" class="status" role="status" aria-live="polite"></p>
-            <div class="thumbs" id="thumbs" aria-label="Selected images"></div>
+            <input id="file" type="file" accept="image/png,image/jpeg" multiple aria-label="Choose knee X-ray image files" hidden>
+            <p id="msg" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+            <div class="thumbs" id="thumbs" role="list" aria-label="Selected images"></div>
             <div class="actions"><button id="clear" class="button" disabled>Clear images</button><button id="go" class="button button-primary" disabled>Analyze images</button></div>
           </div>
           <aside class="upload-aside">
             <h3>Before you begin</h3>
             <ul class="check-list"><li>Use a clear front-view knee X-ray</li><li>Upload JPG or PNG files</li><li>Up to 10 images per session</li></ul>
             <p style="margin:14px 0 0;font-size:13px">This local research app needs a compatible model checkpoint to produce predictions.</p>
+            <p class="privacy-note">Images are sent to this local app for inference. Temporary upload files are removed after each request; results stay in this browser session.</p>
           </aside>
         </div>
       </div>
     </section>
-    <section id="results" class="results-section" hidden>
+    <section id="results" class="results-section" aria-labelledby="results-title" hidden>
       <div class="wrap">
-        <div class="results-summary"><div><span class="eyebrow">Analysis output</span><h2>Prediction results</h2><p>Choose an image to inspect its explanation and class probabilities.</p></div><button id="pdf" class="button">Save report as PDF</button></div>
+        <div class="results-summary"><div><span class="eyebrow">Analysis output</span><h2 id="results-title">Prediction results</h2><p>Choose an image to inspect its explanation and class probabilities.</p></div><button id="pdf" class="button">Save report as PDF</button></div>
         <div class="table-wrap"><table><thead><tr><th scope="col">Image</th><th scope="col">Predicted grade</th><th scope="col">Confidence</th><th scope="col">Details</th></tr></thead><tbody id="rows"></tbody></table></div>
         <div id="detail" class="result-detail"></div>
       </div>
@@ -254,7 +260,7 @@
     const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
     let files=[],done=[],busy=false;
     function draw(){
-      $('#thumbs').replaceChildren(...files.map((f,i)=>el('figure',{className:'thumb'},el('img',{src:f.url,alt:'Preview of '+f.file.name}),el('button',{className:'remove',textContent:'×',ariaLabel:'Remove '+f.file.name,disabled:busy,onclick:()=>{URL.revokeObjectURL(f.url);files.splice(i,1);reset();draw()}}),el('figcaption',{textContent:f.file.name}))));
+      $('#thumbs').replaceChildren(...files.map((f,i)=>el('figure',{className:'thumb',role:'listitem'},el('img',{src:f.url,alt:'Preview of '+f.file.name}),el('button',{className:'remove',textContent:'×',ariaLabel:'Remove '+f.file.name,disabled:busy,onclick:()=>{URL.revokeObjectURL(f.url);files.splice(i,1);reset();draw()}}),el('figcaption',{textContent:f.file.name}))));
       $('#go').disabled=busy||!files.length;$('#clear').disabled=busy||!files.length;
       $('#go').textContent=busy?'Analyzing…':`Analyze ${files.length} image${files.length===1?'':'s'}`;
     }
@@ -278,7 +284,7 @@
       const range=el('input',{type:'range',min:0,max:100,value:45,ariaLabel:'Heatmap opacity',oninput:e=>heat.style.opacity=e.target.value/100});
       const right=slider?el('div',{className:'image-panel'},el('h4',{textContent:'Heatmap overlay'}),el('div',{className:'stack'},el('img',{src:src('original'),alt:'Original processed knee X-ray'}),heat),el('label',{className:'range-label'},'Heatmap opacity ',range)):el('img',{src:src('heatmap'),alt:'Grad-CAM heatmap'});
       const images=el('div',{className:'image-grid'},el('div',{className:'image-panel'},el('h4',{textContent:'Processed X-ray'}),el('img',{src:src('original'),alt:'Original processed knee X-ray'})),right);
-      const probs=el('div',{className:'probabilities','aria-label':'Class probabilities'},...d.probs.map((p,i)=>{const b=el('i');b.style.width=pct(p);return el('div',{className:'prob-row'},el('span',{textContent:names[i]}),el('div',{className:'bar'},b),el('span',{className:'prob-value',textContent:pct(p)}))}));
+      const probs=el('div',{className:'probabilities','aria-label':'Class probabilities'},...d.probs.map((p,i)=>{const b=el('i');b.style.width=pct(p);return el('div',{className:'prob-row'},el('span',{textContent:names[i]}),el('div',{className:'bar',role:'meter',ariaLabel:names[i]+' probability',ariaValuemin:0,ariaValuemax:100,ariaValuenow:(p*100).toFixed(1)},b),el('span',{className:'prob-value',textContent:pct(p)}))}));
       return el('article',{className:'card detail-card'},el('h3',{textContent:`${d.name} · ${names[d.grade]}`}),el('p',{textContent:`Probability of KL2 or higher: ${pct(d.oa_probability)}${d.inverted?'. The image was inverted and has been corrected.':''}`}),images,probs);
     }
     const show=d=>$('#detail').replaceChildren(report(d,true));
@@ -289,9 +295,9 @@
         try{const body=new FormData();body.append('image',f.file);const r=await fetch('/predict',{method:'POST',body}),j=await r.json();if(!r.ok)throw Error(j.error);done.push({...j,name:f.file.name})}
         catch(e){errors.push(`${f.file.name}: ${e instanceof TypeError?'Cannot reach the server. Check that server.py is running.':e.message}`)}
       }
-      busy=false;draw();$('#msg').className='status'+(errors.length?' error':done.length?' success':'');$('#msg').textContent=errors.join(' · ');
+      busy=false;draw();$('#msg').className='status'+(errors.length?' error':done.length?' success':'');$('#msg').textContent=errors.length?`Completed ${done.length} of ${files.length} images. ${errors.join(' · ')}`:`Analysis complete. ${done.length} image${done.length===1?'':'s'} ready to review.`;
       if(!done.length)return;
-      $('#rows').replaceChildren(...done.map(d=>el('tr',{},el('td',{textContent:d.name}),el('td',{},el('span',{className:'grade-pill',textContent:names[d.grade]})),el('td',{textContent:pct(d.probs[d.grade])}),el('td',{},el('button',{className:'button',textContent:'View details',onclick:()=>show(d)})))));
+      $('#rows').replaceChildren(...done.map(d=>el('tr',{},el('td',{textContent:d.name}),el('td',{},el('span',{className:'grade-pill',textContent:names[d.grade]})),el('td',{textContent:pct(d.probs[d.grade])}),el('td',{},el('button',{className:'button',textContent:'View details',ariaLabel:'View prediction details for '+d.name,onclick:()=>show(d)})))));
       show(done[0]);$('#results').hidden=$('#navres').hidden=false;$('#results').scrollIntoView({behavior:'smooth',block:'start'});
     };
     $('#pdf').onclick=()=>window.print();
