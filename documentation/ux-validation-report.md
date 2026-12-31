@@ -1,7 +1,7 @@
 # UX Validation Report
 
-**Project:** Knee OA Analyzer local research interface  
-**Validation date:** 2027-01-01  
+**Project:** Knee OA Analyzer local research interface
+**Validation date:** 2027-01-01
 **Scope:** `app/static/index.html` and the local Flask routes used by its one-page analyze flow.
 
 ## 1. Validation goals
