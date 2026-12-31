@@ -2,9 +2,9 @@
 
 ## 1. Purpose and architecture status
 
-This document describes how the current Knee OA research project is organized and how its parts communicate. It covers the research pipeline and the optional local inference application.
+This document describes how the current Knee OA research project is organized and how its parts communicate. It covers the research pipeline and the local inference application with private SQLite prediction history.
 
-The architecture below is based on the current repository implementation. A database is not currently used. The database section therefore documents the current file-based design and a separate optional design for a future app that needs saved analysis history.
+The architecture below is based on the current repository implementation. The local app uses SQLite for batch and prediction summaries. Its populated database remains private and is ignored by Git, while migration SQL and query code are public source.
 
 ## 2. System overview
 
@@ -100,7 +100,7 @@ flowchart TD
 ### 3.3 Frontend constraints
 
 - File type and count checks in the browser improve the normal user flow. The server still needs its own file type, size, and image-dimension validation before any broader deployment.
-- The current page does not call a database and does not upload to a third-party inference API. It calls its same-origin local Flask server.
+- The browser does not connect directly to SQLite or upload to a third-party inference API. It calls the same-origin local Flask server, which stores permitted prediction summaries.
 - Individual predictions live in memory until the page is cleared or closed. Printing produces a report from those completed in-memory responses.
 - The browser does not include model identity/version in each result because the current inference response does not provide it.
 
@@ -152,9 +152,9 @@ Before exposing the service on a network, the design needs production serving, H
 
 ## 5. Database and storage architecture
 
-### 5.1 Current architecture — no database
+### 5.1 Current database and storage architecture
 
-There is no SQLite, PostgreSQL, or other database in the current project. The local application does not save prediction history. The browser holds the current session state in memory. Each upload is temporarily written by Flask, used for inference, and removed. The model stays in process memory.
+The local application stores completed analysis-batch metadata and prediction summaries in SQLite at `instance/koa_history.sqlite3` by default. The file is private and ignored by Git. The browser keeps current results in memory. Each image is temporarily written by Flask, used for inference, and removed. The database does not contain image bytes, source filenames, or passwords.
 
 The offline research workflow is separate. It reads an authorized dataset from a local or hosted research environment and writes checkpoints, metrics, predictions, tables, and figures to a filesystem results directory. These outputs are excluded from ordinary public Git tracking in the current tree. The public repository contains a placeholder directory and documentation, not the current generated experiment artifacts. Earlier tracked versions, if any, remain in commit history unless that history is separately rewritten.
 
@@ -162,13 +162,17 @@ The offline research workflow is separate. It reads an authorized dataset from a
 flowchart LR
     BrowserState[Browser memory<br/>selected files and current results]
     TempFile[OS temp folder<br/>one request image]
+    HistoryDB[Private SQLite file<br/>batches and prediction summaries]
     CheckpointDisk[Local model checkpoint<br/>configured path, excluded from current tree]
     ModelRAM[Flask process memory<br/>loaded checkpoint]
     Data[Research dataset<br/>local or authorized hosted storage]
     Out[Research outputs<br/>local results directory]
     Git[GitHub<br/>source and public documentation]
 
-    BrowserState -->|request| TempFile
+    API[Flask service] -->|temporary validated upload| TempFile
+    BrowserState -->|authenticated same-origin request| API
+    API -->|batch and prediction summaries| HistoryDB
+    API -->|history query/delete| HistoryDB
     TempFile -->|deleted after inference| ModelRAM
     CheckpointDisk -->|lazy load on first inference| ModelRAM
     ModelRAM -->|response only| BrowserState
@@ -177,58 +181,53 @@ flowchart LR
     Git -.-> Out
 ```
 
-### 5.2 Recommended decision for the current scope
+### 5.2 Current schema and relationships
 
-Do not add a database to the current one-user local demo. A database would add setup and retention work without a current requirement to preserve prediction history. Continue to use browser memory for current results and filesystem outputs for offline research runs.
+`migrations/001_initial_schema.sql` creates the tables below. `migrations/002_history_indexes.sql` adds indexes for owner history and grade aggregation. `app/database.py` records applied versions in `schema_migrations` and runs parameterized reads, inserts, completion updates, aggregation, and owner-scoped deletes.
 
-### 5.3 Optional local history design
-
-If the user later requests persistent local prediction history, SQLite is a suitable first option for a single-user installation. Store metadata and result values only. Avoid storing X-ray bytes or patient identifiers in the database by default.
-
-| Table | Example fields | Relationship and purpose |
+| Table | Key fields | Relationship and purpose |
 | --- | --- | --- |
-| `model_versions` | `id`, `architecture`, `task`, `loss`, `checkpoint_sha256`, `created_at` | Describes the checkpoint used for a result. |
-| `analysis_batches` | `id`, `created_at`, `status`, `app_version` | Groups one user-submitted queue. |
-| `predictions` | `id`, `batch_id`, `model_version_id`, `input_name`, `grade`, `probabilities_json`, `oa_probability`, `inverted`, `status`, `created_at` | Stores result metadata and probability values. `batch_id` and `model_version_id` are foreign keys. |
+| `schema_migrations` | `version`, `migration_name`, `applied_at` | Migration ledger; one row per applied SQL migration. |
+| `model_versions` | `id`, `model_name`, `version_label`, `created_at` | One logical model label may be referenced by many batches. It stores a label, not a checkpoint path or weight bytes. |
+| `analysis_batches` | `id` (UUID), `owner_username`, `model_version_id`, `status`, `expected_count`, `failure_count`, `started_at`, `finished_at` | A selected queue and its overall completion state; foreign key to `model_versions`. |
+| `predictions` | `id`, `batch_id`, `item_index`, `predicted_grade`, `probabilities_json`, `oa_probability`, `inverted`, `created_at` | One summary per successful queue item; foreign key to `analysis_batches`, unique item index per batch. |
 
-The local image should remain temporary unless a separate retention setting and user action explicitly request saving it. A delete-history action and a documented retention default would be required with persistence.
-
-Optional local-history relationship diagram. These tables are a future proposal only and are not part of the current application.
+One batch references one model version; one batch can contain up to 10 successful prediction rows. Failed items contribute to the batch's `failure_count` but do not create a prediction row. Deleting a batch cascades to its predictions. The local image remains temporary, and each user can delete their own stored batch through the API.
 
 ```mermaid
 erDiagram
-    MODEL_VERSIONS ||--o{ PREDICTIONS : used_by
+    MODEL_VERSIONS ||--o{ ANALYSIS_BATCHES : identifies
     ANALYSIS_BATCHES ||--o{ PREDICTIONS : contains
 
     MODEL_VERSIONS {
         string id PK
-        string architecture
-        string task
-        string loss
-        string checkpoint_sha256
+        string model_name
+        string version_label
         datetime created_at
     }
     ANALYSIS_BATCHES {
         string id PK
+        string owner_username
+        int model_version_id FK
         string status
-        string app_version
-        datetime created_at
+        int expected_count
+        int failure_count
+        datetime started_at
+        datetime finished_at
     }
     PREDICTIONS {
         string id PK
         string batch_id FK
-        string model_version_id FK
-        string input_name
-        int grade
+        int item_index
+        int predicted_grade
         json probabilities
         float oa_probability
         boolean inverted
-        string status
         datetime created_at
     }
 ```
 
-### 5.4 Optional hosted-service design
+### 5.3 Optional hosted-service design
 
 If a future approved scope requires multiple users or shared history, use PostgreSQL for identities, model versions, batches, and prediction metadata, plus private object storage for any retained images. Enforce user-level authorization, encryption in transit and at rest, least-privilege service credentials, audit events, retention limits, backups, and deletion handling. This hosted design is not implemented and must not be inferred from the current app.
 
@@ -242,8 +241,13 @@ If a future approved scope requires multiple users or shared history, use Postgr
 | `GET /auth/status` | Report local sign-in configuration and session state. | No body. | JSON with `configured`, `authenticated`, and `role`. | `200`; the UI displays setup guidance if auth is not configured. |
 | `POST /login` | Create a researcher session. | JSON with `username` and `password`. | JSON with `authenticated` and `role`. | `400` missing fields, `401` invalid credentials, `429` rate-limited, `503` missing or invalid auth config. |
 | `POST /logout` | Clear the local session. | No body. | `{"authenticated": false}`. | `200`. |
-| `GET /status` | Report checkpoint file availability. | No body; requires `analyze`. | JSON such as `{"ready": true}`. | `401` unauthenticated, `403` missing permission. `ready` checks file existence only and does not prove the checkpoint can be loaded. |
-| `POST /predict` | Analyze one image. | `multipart/form-data` with field `image`; requires `analyze`. | JSON shown below. | `400` missing image, `413` too large, `415` unsupported type, `422` invalid decoded image, `500` inference failure, or `503` unconfigured authentication. |
+| `GET /status` | Report checkpoint file availability and history support. | No body; requires `analyze`. | JSON such as `{"ready": true, "history_enabled": true}`. | `401` unauthenticated, `403` missing permission. `ready` checks file existence only and does not prove that the checkpoint can be loaded. |
+| `POST /analysis-batches` | Begin a history batch. | JSON `{ "expected_count": 1..10 }`; requires `analyze`. | JSON containing `batch_id` and `running` status. | `400` invalid count or body; `503` local database unavailable. |
+| `POST /predict` | Analyze one image and store a summary. | Multipart field `image`, optional `batch_id` and `item_index`; requires `analyze`. | JSON shown below plus `batch_id`. | `400` missing/invalid fields, `413` too large, `415` unsupported type, `422` invalid decoded image, `500` inference failure, or `503` database unavailable. |
+| `POST /analysis-batches/{id}/complete` | Finalize a batch. | JSON `{ "failure_count": 0..10 }`; requires `analyze`. | Final batch status. | `400` count mismatch, `404` missing/finished batch, or `503` database unavailable. |
+| `GET /history` | List private prediction summaries. | Optional `limit` query parameter; requires `analyze`. | JSON batches with model label, status, and probability summaries. | `503` database unavailable. |
+| `GET /history/summary` | Aggregate prediction history. | No body; requires `analyze`. | Count, mean OA probability, and KL-grade counts. | `503` database unavailable. |
+| `DELETE /history/{id}` | Delete one batch and its prediction rows. | Batch UUID; requires `analyze`. | `{ "deleted": true }`. | `404` missing batch or `503` database unavailable. |
 
 Example successful response structure. Values are illustrative and not a prediction result.
 
@@ -278,9 +282,11 @@ sequenceDiagram
     UI->>Flask: GET /status with signed session
     Flask->>Adapter: available()
     Adapter-->>Flask: checkpoint path exists or not
-    Flask-->>UI: {ready: boolean}
+    Flask-->>UI: {ready, history_enabled}
+    UI->>Flask: POST /analysis-batches
+    Flask-->>UI: batch UUID
     loop Each selected image, sequentially
-        UI->>Flask: POST /predict multipart image
+        UI->>Flask: POST /predict multipart image, batch UUID, item index
         Flask->>Disk: Save temporary upload
         Flask->>Adapter: predict(temp path)
         Adapter->>Model: preprocess and infer
@@ -289,6 +295,8 @@ sequenceDiagram
         Flask->>Disk: Delete temporary upload
         Flask-->>UI: JSON result or error
     end
+    UI->>Flask: POST /analysis-batches/{id}/complete
+    UI->>Flask: GET /history or DELETE /history/{id}
     UI-->>User: Results, probabilities, explanation, print view
 ```
 

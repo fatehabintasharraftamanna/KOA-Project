@@ -101,14 +101,15 @@ flowchart TD
 
 ### Database and storage architecture
 
-The current app has **no database** and does not save prediction history. Current browser results are held in memory. Each uploaded image is temporarily written for inference and then deleted. The separate research workflow reads an authorized dataset and writes runs, checkpoints, metrics, and figures to a local `results/` directory.
+The local app uses SQLite for private analysis history. It stores batch timestamps/status, model label, item order, predicted KL grade, five class probabilities, OA probability, and inversion status. It does not store the uploaded image, original filename, or password. Browser results still stay in memory for the current page session; stored summaries can be read from the authenticated `/history` API and deleted by batch. Each uploaded image is temporarily written for inference and then deleted. The separate research workflow reads an authorized dataset and writes runs, checkpoints, metrics, and figures to a local `results/` directory.
 
-The GitHub repository remains public for the application source, documentation, and reviewed public materials. Local database files and database backups are private: `.gitignore` excludes SQLite files, journals, dumps, and designated local data directories. There is no database file in the current project to upload or change visibility for. If persistent history is added later, its database should stay local or use a private managed service; only reviewed schema/migration source and non-sensitive documentation should go in the public repository.
+The GitHub repository remains public for the application source, documentation, and reviewed public materials. The live SQLite file and any local backups remain private: `.gitignore` excludes SQLite files, journals, dumps, and designated local data directories. Migration SQL and query code are source code and remain public. The database defaults to ignored `instance/koa_history.sqlite3`; set `KOA_DATABASE_PATH` to use another private local path.
 
 ```mermaid
 flowchart LR
     BrowserMemory[Browser memory<br/>current session results]
     API[Local Flask API]
+    History[Private SQLite history<br/>instance/koa_history.sqlite3]
     TempFile[OS temporary file<br/>one uploaded image]
     Checkpoint[Local checkpoint<br/>configured by KOA_WEIGHTS]
     ModelMemory[Flask process memory<br/>loaded model]
@@ -117,7 +118,9 @@ flowchart LR
     Results[Local results directory<br/>runs, tables, figures]
     GitHub[GitHub current tree<br/>code and public documents]
 
-    BrowserMemory -->|request| API
+    BrowserMemory -->|authenticated request| API
+    API -->|batch and prediction summaries| History
+    History -->|authenticated history query| API
     API --> TempFile
     TempFile -->|read for inference then delete| ModelMemory
     Checkpoint -->|loaded at first inference| ModelMemory
@@ -129,7 +132,7 @@ flowchart LR
     GitHub -.-> Results
 ```
 
-If saved prediction history is later required, the detailed design proposes SQLite for a single-user local app or PostgreSQL with private object storage for an approved hosted service. Neither database option is currently implemented. Earlier public Git commits do contain tracked versions of model checkpoints and research outputs, even though they are absent from the current tree.
+The migration SQL, query layer, and SQLite history APIs are public source; the populated SQLite file remains local/private. PostgreSQL with private object storage remains a future option for an approved hosted multi-user service. Earlier public Git commits do contain tracked versions of model checkpoints and research outputs, even though they are absent from the current tree.
 
 ### API architecture
 
@@ -139,6 +142,8 @@ The browser and Flask server use a same-origin JSON API. The browser checks read
 | --- | --- | --- |
 | `GET /` | Serve the application page. | Returns `app/static/index.html`. |
 | `GET /auth/status`, `POST /login`, `POST /logout` | Check or change local sign-in state. | One configured researcher account; the login screen explains local setup when secrets are missing. |
+| `POST /analysis-batches`, `POST /analysis-batches/<id>/complete` | Open and finalize one analysis batch. | Saves batch status and expected/failure counts without recording image names or image content. |
+| `GET /history`, `GET /history/summary`, `DELETE /history/<id>` | Read, aggregate, or delete local prediction summaries. | Session-protected; `GET` returns up to 100 batches, summary groups counts by KL grade, and `DELETE` removes a batch and its prediction rows. |
 | `GET /status` | Check checkpoint availability. | Requires the `analyze` permission and returns `{"ready": true/false}` based on whether the configured file exists. It does not verify that the checkpoint loads successfully. |
 | `POST /predict` | Analyze one image. | Requires the `analyze` permission, validates a JPG/PNG upload up to 20 MiB, and returns the predicted grade, five probabilities, KL2-or-higher probability, inversion flag, and base64 PNG data for the processed image and heatmap. |
 
@@ -153,9 +158,11 @@ sequenceDiagram
 
     User->>UI: Select up to 10 JPG/PNG images
     UI->>API: GET /status
-    API-->>UI: {ready: boolean}
+    API-->>UI: {ready, history_enabled}
+    UI->>API: POST /analysis-batches
+    API-->>UI: batch UUID
     loop Each selected image, sequentially
-        UI->>API: POST /predict with multipart image
+        UI->>API: POST /predict with image, batch UUID, item index
         API->>Temp: Save uploaded image
         API->>Infer: Run prediction using temp path
         Infer->>Model: Preprocess, classify, explain
@@ -164,6 +171,7 @@ sequenceDiagram
         API->>Temp: Delete temporary upload
         API-->>UI: JSON result or error
     end
+    UI->>API: POST /analysis-batches/{id}/complete
     UI-->>User: Results and per-image details
 ```
 
@@ -180,7 +188,7 @@ Dependency lists are maintained in [`requirements.txt`](requirements.txt), [`req
 
 ## Development environment setup
 
-The [Development Environment Setup guide](documentation/development-environment-setup.md) covers GitHub cloning and branches, VS Code interpreter/debug profiles, Python virtual environments, app/research/dev dependencies, `.env` checkpoint configuration, tests, and project structure. `.env.example` is the tracked template; the real `.env`, datasets, checkpoints, and generated results are ignored by Git.
+The [Development Environment Setup guide](documentation/development-environment-setup.md) covers GitHub cloning and branches, VS Code interpreter/debug profiles, Python virtual environments, app/research/dev dependencies, `.env` account/model/database configuration, migrations, tests, and project structure. `.env.example` is the tracked template; the real `.env`, database file, datasets, checkpoints, and generated results are ignored by Git.
 
 ### Technology stack selection
 
@@ -190,7 +198,7 @@ The stack report compares the requested React/Next.js, Node.js, Django, Laravel,
 | --- | --- | --- |
 | Frontend | Static HTML, CSS, JavaScript | Keep for the local prototype; consider React if the UI expands into multiple complex workflows. Next.js is deferred. |
 | Backend | Python Flask + PyTorch inference | Keep Flask for direct integration with the Python model. Django is the preferred listed alternative if a larger Python web app is approved; Node.js and Laravel are not current project dependencies. |
-| Database | None | Keep no database while durable history is out of scope. PostgreSQL is the conditional recommendation if persistent relational records are approved; MySQL and MongoDB are evaluated alternatives. |
+| Database | SQLite for the local analysis-history store | SQLite is appropriate for this single-user, loopback app. PostgreSQL remains a conditional future choice for an approved hosted multi-user service; MySQL and MongoDB are evaluated alternatives. |
 
 These are selection decisions and future options, not claims that the named frameworks or databases have been installed. Read the full [Technology Stack Selection Report](documentation/technology-stack-selection.md) for the comparison, criteria, conditional target architecture, adoption gates, and references. The broader [requirements analysis and project plan](documentation/requirements-analysis.md) also records the project’s technology and compute plan.
 
@@ -229,7 +237,7 @@ The [UX Validation Report](documentation/ux-validation-report.md) records the ex
 ```text
 .
 ├── .vscode/                 VS Code settings, launch profiles, extension suggestions
-├── app/                     Flask server, inference adapter, static UI
+├── app/                     Flask server, SQLite query layer, inference adapter, static UI
 ├── assets/                  Original README project banner
 ├── datasets/                Local dataset location; source images are not included
 ├── documentation/           Planning, architecture, thesis, and manuscript files
@@ -248,6 +256,8 @@ The [UX Validation Report](documentation/ux-validation-report.md) records the ex
 │   └── supplementary-materials/
 ├── kaggle/                  GPU notebook and training instructions
 ├── scripts/                 Additional paper statistics
+│   └── migrate_local_db.py  Apply pending local SQLite migrations
+├── migrations/              Public versioned SQL schema migrations
 ├── src/knee_oa_xai/         Research, training, evaluation, and XAI code
 ├── tests/                   Existing focused automated tests
 ├── requirements.txt         Full research dependencies
@@ -347,7 +357,7 @@ Future work could include independent multi-site validation, calibration and sub
 
 See the [project documentation index](documentation/README.md) for the supplied thesis, manuscript, and reviewer-response files, plus links to planning documents. The [requirements analysis and project plan](documentation/requirements-analysis.md) records the project purpose, scope, features, schedule, team roles, risks, and technology budget. The [system architecture design](documentation/system-architecture.md) explains the frontend, backend, storage, API, and research pipeline.
 
-The four architecture diagrams in this README show the current frontend, backend, storage, and API flows separately. The detailed architecture document includes component responsibilities, data flows, current limitations, security considerations, and future options. The current app has no database and keeps prediction history only in browser memory for the active session.
+The four architecture diagrams in this README show the current frontend, backend, storage, and API flows separately. The detailed architecture document includes component responsibilities, data flows, current limitations, security considerations, and future options. The local SQLite store keeps prediction summaries; it does not store uploaded X-rays or filenames.
 
 ## Academic and medical-use disclaimer
 

@@ -288,7 +288,7 @@
             <h3>Before you begin</h3>
             <ul class="check-list"><li>Use a clear front-view knee X-ray</li><li>Upload JPG or PNG files</li><li>Up to 10 images per session</li></ul>
             <p style="margin:14px 0 0;font-size:13px">This local research app needs a compatible model checkpoint to produce predictions.</p>
-            <p class="privacy-note">Images are sent to this local app for inference. Temporary upload files are removed after each request; results stay in this browser session.</p>
+            <p class="privacy-note">Images are sent to this local app for inference, then temporary files are removed. Grade and probability summaries stay in private local history; image files and original filenames are not saved.</p>
           </aside>
         </div>
       </div>
@@ -400,14 +400,24 @@
     const show=(d,index)=>{$('#detail').replaceChildren(report(d,true));$('#rows').querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))};
     $('#go').onclick=async()=>{
       busy=true;reset();draw();const errors=[],progress=$('#progress');progress.max=files.length;progress.value=0;progress.hidden=false;
+      let batchId=null;
+      try{
+        const started=await fetch('/analysis-batches',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expected_count:files.length})});
+        const startData=await started.json();
+        if(started.status===401){busy=false;clearSessionData();showAuthGate('Your session expired. Sign in again to continue.');return}
+        if(!started.ok)throw Error(startData.error||'Could not open an analysis batch.');
+        batchId=startData.batch_id;
+      }catch(error){busy=false;draw();$('#msg').className='status error';$('#msg').textContent=error instanceof TypeError?'Cannot reach the server. Check that server.py is running.':error.message;return}
       let sessionExpired=false;
       for(const [i,f] of files.entries()){
         $('#msg').className='status';$('#msg').textContent=`Analyzing image ${i+1} of ${files.length}…`;
-        try{const body=new FormData();body.append('image',f.file);const r=await fetch('/predict',{method:'POST',body}),j=await r.json();if(r.status===401){sessionExpired=true;break}if(!r.ok)throw Error(j.error);done.push({...j,name:f.file.name})}
+        try{const body=new FormData();body.append('image',f.file);body.append('batch_id',batchId);body.append('item_index',String(i+1));const r=await fetch('/predict',{method:'POST',body}),j=await r.json();if(r.status===401){sessionExpired=true;break}if(!r.ok)throw Error(j.error);done.push({...j,name:f.file.name})}
         catch(e){errors.push(`${f.file.name}: ${e instanceof TypeError?'Cannot reach the server. Check that server.py is running.':e.message}`)}
         progress.value=i+1;
       }
       if(sessionExpired){busy=false;clearSessionData();showAuthGate('Your session expired. Sign in again to continue.');return}
+      try{const response=await fetch(`/analysis-batches/${encodeURIComponent(batchId)}/complete`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({failure_count:errors.length})});const data=await response.json();if(!response.ok)errors.push(data.error||'Could not finalize local history.')}
+      catch{errors.push('Could not finalize local history.')}
       busy=false;draw();$('#msg').className='status'+(errors.length?' error':done.length?' success':'');$('#msg').textContent=errors.length?`Completed ${done.length} of ${files.length} images. ${errors.join(' · ')}`:`Analysis complete. ${done.length} image${done.length===1?'':'s'} ready to review.`;
       if(!done.length)return;
       $('#rows').replaceChildren(...done.map((d,i)=>{const button=el('button',{className:'button',textContent:'View details',ariaLabel:'View prediction details for '+d.name,onclick:()=>show(d,i)});button.setAttribute('aria-pressed','false');return el('tr',{},el('td',{textContent:d.name}),el('td',{},el('span',{className:'grade-pill',textContent:names[d.grade]})),el('td',{textContent:pct(d.probs[d.grade])}),el('td',{},button))}));

@@ -4,7 +4,7 @@
 
 This report records the technologies already present in the Knee OA research project and evaluates the alternatives requested for frontend, backend, and database. It separates **current implementation** from **recommended future choices**. Listing a candidate here does not mean it has been installed or adopted in the codebase.
 
-The selection is based on the project’s primary workload: Python-based image preprocessing, PyTorch model training and inference, explainability, and a small local research demonstration. The present app is deliberately local and has no persistent user or prediction-history data.
+The selection is based on the project’s primary workload: Python-based image preprocessing, PyTorch model training and inference, explainability, and a small local research demonstration. The present app is deliberately local, with one configured researcher account and private SQLite prediction summaries; it has no multi-user identity store.
 
 ## 2. Executive decision
 
@@ -12,15 +12,15 @@ The selection is based on the project’s primary workload: Python-based image p
 | --- | --- | --- | --- |
 | Research and ML | Python 3.11–3.13 recommended, PyTorch, torchvision, timm, NumPy, pandas, scikit-learn, SciPy, OpenCV, scikit-image, Matplotlib, pytorch-grad-cam, LIME | Keep the Python research stack. | Retain; this is the core project workflow. See the development environment guide for setup and compatibility notes. |
 | Frontend | Static HTML, CSS, and browser JavaScript served by Flask | Keep the current frontend for the local research demo. Choose React if the UI grows into reusable multi-screen workflows; use Next.js only if routing, server rendering, or a larger web product becomes a real requirement. | No framework migration in the current scope. React and Next.js are evaluated options, not current dependencies. |
-| Backend/API | Python Flask with `/`, `/status`, and `/predict`; inference adapter calls the local model | Keep Flask as the inference API so Python can call the existing PyTorch model directly. Django is the strongest of the listed alternatives if a larger Python application with accounts, admin, and relational data is approved. Node.js is better reserved for a JavaScript-first service that calls Python inference over a defined service boundary. Laravel would require a separate PHP stack and does not simplify the current ML integration. | Retain Flask for current local use; no Node.js, Django, or Laravel migration now. |
-| Database | None. Active-session results stay in browser memory; research artifacts use files. | Do not add a database until durable history or multiple users are approved. If that need appears, select PostgreSQL first for relational records, constraints, transactions, and flexible JSON fields. Consider MySQL where an existing institutional/hosting standard favors it. MongoDB is not the first choice for the project’s related experiment, model, user, and prediction records. | No database now; PostgreSQL is the conditional future default. |
+| Backend/API | Python Flask with local auth, batch/history routes, `/status`, and `/predict`; inference adapter calls the local model | Keep Flask as the inference API so Python can call the existing PyTorch model directly. Django is the strongest of the listed alternatives if a larger application with account management and admin is approved. Node.js is better reserved for a JavaScript-first service that calls Python inference over a defined boundary. Laravel would require a separate PHP stack. | Retain Flask for current local use; no framework migration now. |
+| Database | SQLite local prediction-summary history with SQL migrations and parameterized query functions | SQLite fits one local researcher and requires no separate database service. For approved hosted multi-user use, consider PostgreSQL first for related records, constraints, transactions, and flexible JSON fields. MySQL may fit an institutional standard; MongoDB is not preferred for these relationships. | SQLite implemented for local history; PostgreSQL remains conditional for hosted deployment. |
 | API format | Same-origin Flask routes; multipart upload and JSON response | Keep the small current API. If a separate frontend or external client is introduced, document and version a JSON API contract, validate uploads on the server, and keep model inference behind the Python service. | Incremental API hardening before any public hosting. |
 | Versioning and artifacts | Git/GitHub, Markdown, Word documents; large data/checkpoints/results excluded from current tree | Continue source/document versioning in Git; store authorized datasets and large artifacts in approved research storage with provenance and access controls. | Retain. |
 
 ## 3. Evaluation criteria
 
 1. **Fit with the ML code:** Can the web layer call the existing PyTorch inference code without duplicating the model stack?
-2. **Scope and operating burden:** Does it suit a local academic prototype without adding a database, build system, or hosting service that the project does not need?
+2. **Scope and operating burden:** Does it suit a local academic prototype without adding a separate database service, frontend build system, or hosting service that the project does not need?
 3. **Maintainability:** Can the current team follow a clear boundary between UI, API, model code, and saved research artifacts?
 4. **Data integrity:** If persistence is later needed, can the storage system represent linked users, model versions, prediction metadata, and audit records consistently?
 5. **Migration cost:** Does the benefit justify rewriting working code and increasing dependencies?
@@ -50,12 +50,12 @@ The selection is based on the project’s primary workload: Python-based image p
 
 | Option | Strengths | Trade-offs | Assessment for the project |
 | --- | --- | --- | --- |
-| No database (current) | No setup or maintenance burden; appropriate while the app has no accounts or saved history. Research outputs remain files. | The app cannot query persistent prediction history or coordinate multiple users. | Correct choice for current local scope. |
+| No database | No setup or maintenance burden; appropriate if the app has no saved history. Research outputs remain files. | The app cannot query persistent prediction history or coordinate multiple users. | Superseded by the local SQLite history store; remains an option for a stateless deployment. |
 | PostgreSQL | Relational schema, constraints, transactions, indexing, and JSON support can represent linked users, model versions, and prediction metadata. | Requires schema/migrations, secure deployment, backup, retention, and operational ownership. | Preferred if durable structured records are approved. Do not store raw radiographs or heatmap binaries in ordinary relational rows by default; use authorized object/file storage and keep governed references/metadata. |
 | MySQL | Relational tables and constraints; may fit existing institutional hosting or team expertise. | Similar operational responsibilities; no project-specific reason currently outweighs PostgreSQL as the default recommendation. | Acceptable alternative if the hosting environment standardizes on MySQL. |
 | MongoDB | Flexible JSON-like documents can be useful for records with genuinely variable shapes. | The proposed project records have stable relationships and integrity requirements; document flexibility does not remove the need for access, retention, and audit design. | Not selected unless a future data model demonstrates a document-oriented need. |
 
-**Selected now:** no database. **Conditional future selection:** PostgreSQL for durable relational records, only after persistence, user roles, retention, and data-governance requirements are approved. This is a design recommendation, not an implemented connection.
+**Selected now:** local SQLite for compact prediction summaries, private in the ignored `instance/` directory. **Conditional future selection:** PostgreSQL for approved hosted multi-user persistence and governance needs.
 
 ## 7. Proposed target architecture if scope expands
 
@@ -69,7 +69,7 @@ flowchart LR
     Research --> Reports[Reviewed metrics and figures]
 ```
 
-This is a conditional target, not a description of the current running system. The present local app remains static browser UI → Flask → Python/PyTorch, with no database.
+This is a conditional target, not a description of the current running system. The present local app is static browser UI → Flask → Python/PyTorch, with SQLite used only for local batch and prediction summaries.
 
 ## 8. Adoption sequence and gates
 

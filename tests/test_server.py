@@ -29,10 +29,12 @@ def service(monkeypatch, tmp_path):
         }
 
     fake.predict = predict
+    monkeypatch.syspath_prepend(str(ROOT / "app"))
     monkeypatch.setitem(sys.modules, "inference", fake)
     monkeypatch.setenv("KOA_APP_USERNAME", "researcher")
     monkeypatch.setenv("KOA_APP_PASSWORD_HASH", generate_password_hash("correct horse battery"))
     monkeypatch.setenv("KOA_SESSION_SECRET", "test-session-secret")
+    monkeypatch.setenv("KOA_DATABASE_PATH", str(tmp_path / "private" / "test-history.sqlite3"))
 
     name = "koa_server_under_test"
     spec = importlib.util.spec_from_file_location(name, ROOT / "app" / "server.py")
@@ -60,13 +62,15 @@ def test_protected_routes_require_login(service):
     _module, _fake, client = service
     assert client.get("/status").status_code == 401
     assert client.post("/predict").status_code == 401
+    assert client.post("/analysis-batches", json={"expected_count": 1}).status_code == 401
+    assert client.get("/history/summary").status_code == 401
 
 
 def test_login_and_permission_gate(service):
     _module, _fake, client = service
     assert _login(client, password="wrong").status_code == 401
     assert _login(client).status_code == 200
-    assert client.get("/status").json == {"ready": True}
+    assert client.get("/status").json == {"ready": True, "history_enabled": True}
     with client.session_transaction() as stored:
         stored["role"] = "viewer"
     assert client.get("/status").status_code == 403
@@ -111,6 +115,45 @@ def test_oversized_request_returns_json_413(service):
     )
     assert response.status_code == 413
     assert response.json["code"] == "UPLOAD_TOO_LARGE"
+
+
+def test_analysis_batch_history_and_delete(service):
+    module, _fake, client = service
+    module.database.apply_migrations()
+    assert [row["version"] for row in module.database.migration_status()] == [1, 2]
+    _login(client)
+    created = client.post("/analysis-batches", json={"expected_count": 2})
+    assert created.status_code == 201
+    batch_id = created.json["batch_id"]
+
+    predicted = client.post(
+        "/predict",
+        data={
+            "image": (BytesIO(b"image bytes"), "private-person-name.png", "image/png"),
+            "batch_id": batch_id,
+            "item_index": "1",
+        },
+    )
+    assert predicted.status_code == 200
+    completed = client.post(f"/analysis-batches/{batch_id}/complete", json={"failure_count": 1})
+    assert completed.json["status"] == "partial"
+
+    history = client.get("/history")
+    assert history.status_code == 200
+    item = history.json["items"][0]
+    assert item["id"] == batch_id
+    assert item["status"] == "partial"
+    assert item["succeeded"] == 1
+    assert item["predictions"][0]["predicted_grade"] == 2
+    assert "private-person-name.png" not in history.get_data(as_text=True)
+    assert "original" not in item["predictions"][0]
+    summary = client.get("/history/summary").json
+    assert summary["prediction_count"] == 1
+    assert summary["grade_counts"]["2"] == 1
+    assert not module.database.delete_batch(batch_id, "someone-else")
+
+    assert client.delete(f"/history/{batch_id}").json == {"deleted": True}
+    assert client.get("/history").json["items"] == []
 
 
 def test_unconfigured_auth_blocks_login_and_protected_routes(service, monkeypatch):

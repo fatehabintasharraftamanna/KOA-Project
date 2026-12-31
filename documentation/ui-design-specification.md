@@ -11,7 +11,7 @@
 | Platform | Responsive browser page served from a local Flask process; intended for desktop, tablet, and mobile web access to the same local process. |
 | Brand | Existing “Knee OA Analyzer” name and KOA mark; navy and teal palette from the implemented page. |
 | Design principle | Make the next action obvious, explain model state and errors, pair visual probability with a number, and keep research-only limits visible. |
-| Architecture source | The current app and documented system architecture. It includes a local login/setup gate, with no database, hosted user area, or extra product pages. |
+| Architecture source | The current app and documented system architecture. It includes a local login/setup gate and private SQLite history API, with no hosted user area or extra product pages. |
 
 This is a project-specific specification for the existing page. It does not claim participant research or a completed external design-reference study; see the [UI/UX review](ui-ux-design.md) for research and validation status.
 
@@ -155,7 +155,7 @@ Use Figma variables for semantic colors and spacing where a Figma workspace is a
 ## 7. Developer handoff
 
 - **Source of truth:** `app/static/index.html` for current styles, markup, and interactions.
-- **Architecture boundary:** static browser page → same-origin Flask API → Python inference adapter/PyTorch. Do not design database or authentication screens; neither exists in current scope.
+- **Architecture boundary:** static browser page → same-origin Flask API → Python inference adapter/PyTorch and private SQLite history. Authentication gate exists; prediction history has API endpoints but no separate history screen in the current UI.
 - **Assets:** project banner is in `assets/`; app mark and small arrows are text/CSS. Do not substitute protected or unlicensed illustrations.
 - **Images:** preserve descriptive alt text for previews, processed X-rays, and heatmap. Do not place patient-identifying sample images in a public design file.
 - **Error copy:** include filename, explain what happened, and offer the next available recovery step. Never expose traceback or server internals to the user.

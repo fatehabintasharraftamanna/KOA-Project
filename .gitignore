@@ -34,9 +34,17 @@ datasets/*
 *.sqlite
 *.sqlite3
 *.db-journal
+*.db-wal
+*.db-shm
+*.db.bak
 *.sqlite-journal
 *.sqlite-wal
 *.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite.bak
+*.sqlite3.bak
 *.dump
 *.backup
 *.sql.gz

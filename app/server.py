@@ -10,6 +10,7 @@ from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
 
 import inference
+import database
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP_USERNAME = os.environ.get("KOA_APP_USERNAME", "researcher")
@@ -32,6 +33,7 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
     MAX_CONTENT_LENGTH=MAX_IMAGE_BYTES,
 )
+database.apply_migrations()
 
 _login_attempts = {}
 
@@ -160,7 +162,81 @@ def logout():
 @app.get("/status")
 @permission_required("analyze")
 def status():
-    return jsonify(ready=inference.available())
+    return jsonify(ready=inference.available(), history_enabled=True)
+
+
+def _model_identity():
+    return os.environ.get("KOA_MODEL_NAME", "ConvNeXt-Tiny"), os.environ.get("KOA_MODEL_VERSION", "unversioned")
+
+
+@app.post("/analysis-batches")
+@permission_required("analyze")
+def create_analysis_batch():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return _json_error("Send the expected image count as JSON.", "INVALID_BATCH", 400)
+    try:
+        model_name, version_label = _model_identity()
+        batch_id = database.create_batch(session["username"], payload.get("expected_count"), model_name, version_label)
+    except ValueError as exc:
+        return _json_error(str(exc), "INVALID_BATCH", 400)
+    except Exception:
+        app.logger.exception("Could not create an analysis batch")
+        return _json_error("Local history storage is unavailable.", "DATABASE_UNAVAILABLE", 503)
+    return jsonify(batch_id=batch_id, status="running"), 201
+
+
+@app.post("/analysis-batches/<batch_id>/complete")
+@permission_required("analyze")
+def finish_analysis_batch(batch_id):
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return _json_error("Send a failure count as JSON.", "INVALID_BATCH", 400)
+    try:
+        updated = database.complete_batch(batch_id, session["username"], payload.get("failure_count"))
+    except ValueError as exc:
+        return _json_error(str(exc), "INVALID_BATCH", 400)
+    except Exception:
+        app.logger.exception("Could not complete an analysis batch")
+        return _json_error("Local history storage is unavailable.", "DATABASE_UNAVAILABLE", 503)
+    if not updated:
+        return _json_error("Analysis batch was not found or is already complete.", "BATCH_NOT_FOUND", 404)
+    return jsonify(batch_id=batch_id, status=updated)
+
+
+@app.get("/history")
+@permission_required("analyze")
+def history():
+    try:
+        limit = request.args.get("limit", 20, type=int) or 20
+        items = database.list_history(session["username"], limit)
+    except Exception:
+        app.logger.exception("Could not read local analysis history")
+        return _json_error("Local history storage is unavailable.", "DATABASE_UNAVAILABLE", 503)
+    return jsonify(items=items)
+
+
+@app.delete("/history/<batch_id>")
+@permission_required("analyze")
+def delete_history(batch_id):
+    try:
+        deleted = database.delete_batch(batch_id, session["username"])
+    except Exception:
+        app.logger.exception("Could not delete local analysis history")
+        return _json_error("Local history storage is unavailable.", "DATABASE_UNAVAILABLE", 503)
+    if not deleted:
+        return _json_error("Analysis batch was not found.", "BATCH_NOT_FOUND", 404)
+    return jsonify(deleted=True)
+
+
+@app.get("/history/summary")
+@permission_required("analyze")
+def history_summary():
+    try:
+        return jsonify(database.history_summary(session["username"]))
+    except Exception:
+        app.logger.exception("Could not summarize local analysis history")
+        return _json_error("Local history storage is unavailable.", "DATABASE_UNAVAILABLE", 503)
 
 
 @app.post("/predict")
@@ -175,6 +251,22 @@ def predict():
     accepted = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
     if extension not in accepted or uploaded.mimetype != accepted.get(extension):
         return _json_error("Upload a JPG or PNG image.", "UNSUPPORTED_MEDIA_TYPE", 415)
+
+    batch_id = request.form.get("batch_id")
+    auto_batch = not batch_id
+    item_index = 1
+    if not auto_batch:
+        try:
+            item_index = int(request.form.get("item_index", ""))
+        except ValueError:
+            return _json_error("A valid batch item index is required.", "INVALID_BATCH", 400)
+        try:
+            running = database.batch_is_running(batch_id, session["username"])
+        except Exception:
+            app.logger.exception("Could not check local analysis batch")
+            return _json_error("Local history storage is unavailable.", "DATABASE_UNAVAILABLE", 503)
+        if not running:
+            return _json_error("Analysis batch was not found or is already complete.", "BATCH_NOT_FOUND", 404)
 
     temp_path = None
     try:
@@ -196,10 +288,26 @@ def predict():
                 app.logger.exception("Could not remove a temporary uploaded image")
 
     probs = result["probs"]
+    oa_probability = sum(probs[2:])
+    grade = max(range(5), key=lambda index: probs[index])
+    try:
+        if auto_batch:
+            model_name, version_label = _model_identity()
+            batch_id = database.create_batch(session["username"], 1, model_name, version_label)
+        database.save_prediction(batch_id, item_index, {**result, "grade": grade, "oa_probability": oa_probability})
+        if auto_batch:
+            database.complete_batch(batch_id, session["username"], 0)
+    except ValueError as exc:
+        return _json_error(str(exc), "INVALID_PREDICTION_RECORD", 500)
+    except Exception:
+        app.logger.exception("Could not save local prediction history")
+        return _json_error("Prediction completed but local history could not be saved.", "DATABASE_UNAVAILABLE", 503)
+
     return jsonify(
         probs=probs,
-        oa_probability=sum(probs[2:]),
-        grade=max(range(5), key=lambda index: probs[index]),
+        oa_probability=oa_probability,
+        grade=grade,
+        batch_id=batch_id,
         inverted=result["inverted"],
         original=result["original"],
         heatmap=result["heatmap"],

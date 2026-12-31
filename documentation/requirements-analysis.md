@@ -55,6 +55,7 @@ Patients and clinicians are not intended users of the predictions for care. The 
 | FR-07 | The repository shall provide an index linking to the supplied thesis, manuscript, and response-to-reviewers files while preserving their source filenames. | Implemented in `documentation/README.md`. |
 | FR-08 | The local analysis API shall require a locally configured researcher account with an explicit `analyze` permission. | Implemented with signed Flask sessions; account values stay in ignored `.env`. |
 | FR-09 | The server shall reject unsupported, oversized, malformed, or unbounded image uploads and remove temporary upload files after inference. | Implemented with a request limit, extension/MIME checks, Pillow validation, and cleanup. |
+| FR-10 | The local app shall store and expose prediction summaries by analysis batch without persisting uploaded images or filenames. | Implemented using private SQLite, versioned SQL migrations, and authenticated history endpoints. |
 
 ## 6. Quality requirements
 

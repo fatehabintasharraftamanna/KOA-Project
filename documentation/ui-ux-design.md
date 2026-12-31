@@ -4,7 +4,7 @@
 
 This review applies the supplied professional UI/UX checklist to the current local Knee OA Analyzer page at `app/static/index.html`. It covers the public-facing research demo flow: understand the tool, check model readiness, select images, run inference, inspect results, and print a report.
 
-The page is a local research interface, not a multi-page public service. No account, search, filtering, breadcrumb, persistent history, or database workflow exists, so those patterns are not added without a product need. The page already had responsive layout, drag-and-drop, status messages, per-image detail views, a heatmap opacity control, print output, visible keyboard focus, and reduced-motion support. This document distinguishes those existing features from the refinements made in this update.
+The page is a local research interface, not a multi-page public service. The local account gate and API-backed SQLite prediction summaries exist, but the page has no history browser, search, filtering, or breadcrumb workflow. The page already had responsive layout, drag-and-drop, status messages, per-image detail views, a heatmap opacity control, print output, visible keyboard focus, and reduced-motion support. This document distinguishes those existing features from the refinements made in this update.
 
 ## 2. Provisional user needs
 
