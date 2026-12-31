@@ -13,7 +13,7 @@
 
 This project contains Python code for experimenting with five-class Kellgren–Lawrence (KL0–KL4) grading of knee radiographs. It includes a PyTorch training and evaluation pipeline, explainable-AI utilities, and an optional Flask application for local inference.
 
-The dataset, trained model weights, academic documents, image-level outputs, and research result files are not included in this public snapshot. The local copies remain outside the public index pending privacy, ownership, and redistribution review. Dataset setup notes are in the [Kaggle guide](kaggle/KAGGLE_STEPS.md).
+The source dataset, trained model weights, image-level outputs, and generated research results are not included in this public snapshot. The thesis and manuscript files supplied for public access are indexed in the [academic documentation](documentation/README.md). Dataset setup notes are in the [Kaggle guide](kaggle/KAGGLE_STEPS.md).
 
 ## Project capabilities
 
@@ -60,7 +60,7 @@ The XAI code includes Grad-CAM, Grad-CAM++, Score-CAM, and LIME workflows. Optio
 ├── app/                     Flask server, inference adapter, static UI
 ├── assets/                  Original README project banner
 ├── datasets/                Local dataset location; source images are not included
-├── documentation/           Academic index; no documents cleared for distribution
+├── documentation/           Requirements analysis, thesis, and manuscript index
 │   ├── thesis/
 │   ├── research-papers/
 │   ├── course-syllabus/
@@ -163,7 +163,7 @@ Future work could include independent multi-site validation, calibration and sub
 
 ## Academic Documentation
 
-See the [academic document index](documentation/README.md). No academic documents are currently confirmed for public redistribution, so the index does not link to thesis, manuscript, syllabus, reference, or supplementary files. Confirm publication and redistribution rights before adding documents.
+See the [academic document index](documentation/README.md) for the supplied thesis, manuscript, and reviewer-response files. The [requirements analysis](documentation/requirements-analysis.md) records the project purpose, intended users, scope, and current requirements.
 
 ## Academic and medical-use disclaimer
 
