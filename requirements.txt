@@ -2,6 +2,7 @@ torch
 torchvision
 timm
 python-dotenv
+Pillow
 numpy
 pandas
 scipy

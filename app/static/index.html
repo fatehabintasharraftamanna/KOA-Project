@@ -52,10 +52,25 @@
     .topbar-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
     .brand { color: white; text-decoration: none; display: flex; align-items: center; gap: 11px; font-weight: 720; letter-spacing: -.02em; }
     .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: white; background: var(--brand); font-size: 14px; }
+    .top-actions { display: flex; align-items: center; gap: 14px; }
+    .signout { min-height: 38px; padding: 6px 12px; border: 1px solid #ffffff65; border-radius: 9px; background: transparent; color: #fff; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+    .signout:hover { background: #ffffff18; }
     nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; }
     nav a { color: #d8e2ed; text-decoration: none; padding: 10px 12px; border-radius: 9px; white-space: nowrap; font-size: 14px; }
     nav a:hover, nav a:focus-visible, nav a.on { color: #fff; background: #ffffff18; }
     main { min-height: 65vh; }
+    .auth-gate { min-height: 65vh; padding: 48px 0; background: linear-gradient(135deg,#f4f8fa,#edf5f5); }
+    .auth-card { width: min(100%,520px); margin: 0 auto; padding: 30px; }
+    .auth-card h1 { margin: 10px 0 12px; font-size: clamp(30px,5vw,42px); }
+    .auth-form { display: grid; gap: 16px; margin-top: 22px; }
+    .field { display: grid; gap: 6px; color: var(--ink); font-size: 14px; font-weight: 650; }
+    .field input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #aebdc6; border-radius: var(--radius-control); background: #fff; color: var(--ink); font: inherit; font-weight: 400; }
+    .field input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .password-row { display: flex; gap: 8px; }
+    .password-row input { min-width: 0; flex: 1; }
+    .password-toggle { min-width: 82px; border: 1px solid var(--line); border-radius: var(--radius-control); background: #fff; color: var(--brand-dark); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+    .auth-help { margin: 16px 0 0; font-size: 13px; }
+    .auth-error { color: var(--error-text); }
     section { padding: 68px 0; scroll-margin-top: 88px; }
     .hero { padding: 76px 0 64px; background: radial-gradient(ellipse at 84% 20%, #d8f1ed 0, transparent 36%), linear-gradient(135deg,#f4f8fa,#edf5f5); }
     .hero-grid { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(270px,.7fr); align-items: center; gap: 52px; }
@@ -168,6 +183,7 @@
       .wrap { width: min(100% - 30px, 540px); }
       .topbar-inner { display: block; padding-top: 10px; }
       .brand { padding: 3px 0 6px; }
+      .top-actions { justify-content: space-between; gap: 8px; }
       nav { margin-inline: -4px; }
       nav a { padding: 8px 10px; font-size: 13px; }
       section { padding: 48px 0; }
@@ -180,6 +196,7 @@
       .image-grid { grid-template-columns: 1fr; }
       th,td { padding: 11px 12px; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
+      .auth-card { padding: 22px; }
     }
     @media (max-width: 390px) {
       .method-grid { grid-template-columns: 1fr; }
@@ -203,17 +220,39 @@
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">KOA</span><span>Knee OA Analyzer</span></a>
-      <nav aria-label="Main navigation">
+      <div class="top-actions">
+      <nav id="app-nav" aria-label="Main navigation" hidden>
         <a href="#upload">Analyze</a>
         <a href="#results" id="navres" hidden>Results</a>
         <a href="#method">How it works</a>
         <a href="#project">Project</a>
         <a href="#disc">Disclaimer</a>
       </nav>
+      <button id="logout" class="signout" type="button" hidden>Sign out</button>
+      </div>
     </div>
   </header>
   <main id="top">
     <span id="main-content" tabindex="-1"></span>
+    <section id="auth-gate" class="auth-gate" aria-labelledby="auth-title">
+      <div class="wrap">
+        <div class="card auth-card">
+          <span class="eyebrow">Private local workspace</span>
+          <h1 id="auth-title">Sign in to the research app</h1>
+          <p>Use the local researcher account configured by the project owner. No account is created or sent to an external service.</p>
+          <form id="login-form" class="auth-form" hidden>
+            <label class="field" for="username">Username<input id="username" name="username" autocomplete="username" required></label>
+            <label class="field" for="password">Password
+              <span class="password-row"><input id="password" name="password" type="password" autocomplete="current-password" required><button id="password-toggle" class="password-toggle" type="button" aria-pressed="false">Show</button></span>
+            </label>
+            <button id="login-submit" class="button button-primary" type="submit">Sign in</button>
+          </form>
+          <p id="auth-message" class="status" role="status" aria-live="polite" aria-atomic="true">Checking local authentication…</p>
+          <p class="auth-help">Local access only. The research tool is not for medical diagnosis or treatment decisions.</p>
+        </div>
+      </div>
+    </section>
+    <div id="workspace" hidden>
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
@@ -278,13 +317,58 @@
     <section id="disc">
       <div class="wrap"><div class="disclaimer"><h2>Research use only</h2><p>This is an academic prototype. Its output is not a medical diagnosis and must not guide treatment or clinical decisions. Consult a qualified doctor about any knee problem.</p></div></div>
     </section>
+    </div>
   </main>
-  <footer><div class="wrap footer-inner"><span>City University, Dhaka · Academic research prototype</span><a href="#top">Back to top ↑</a></div></footer>
+  <footer id="app-footer" hidden><div class="wrap footer-inner"><span>City University, Dhaka · Academic research prototype</span><a href="#top">Back to top ↑</a></div></footer>
   <div id="print"></div>
   <script>
     const $=s=>document.querySelector(s),names=['KL0 Normal','KL1 Doubtful','KL2 Mild','KL3 Moderate','KL4 Severe'],pct=v=>(v*100).toFixed(1)+'%';
     const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
     let files=[],done=[],busy=false;
+    function showAuthGate(message,mode='login',isError=false){
+      $('#workspace').hidden=true;$('#app-footer').hidden=true;$('#auth-gate').hidden=false;$('#app-nav').hidden=true;$('#logout').hidden=true;
+      $('#auth-title').textContent=mode==='setup'?'Local sign-in needs setup':'Sign in to the research app';
+      $('#login-form').hidden=mode!=='login';$('#auth-message').className='status'+(isError?' error':'');$('#auth-message').textContent=message;
+    }
+    async function checkModelStatus(){
+      try{
+        const response=await fetch('/status');
+        if(response.status===401){clearSessionData();showAuthGate('Your session expired. Sign in again to continue.');return}
+        const data=await response.json();
+        if(!response.ok)throw Error(data.error||'Could not check model readiness.');
+        if(!data.ready){$('#nomodel').textContent='Model weights are not included. Copy .env.example to .env and set KOA_WEIGHTS to an authorized compatible checkpoint to enable predictions.';$('#nomodel').hidden=false}
+      }catch(error){$('#nomodel').textContent=error instanceof TypeError?'Cannot reach the local model service. Start app/server.py, then reload this page.':error.message;$('#nomodel').hidden=false}
+    }
+    async function enterWorkspace(){
+      $('#auth-gate').hidden=true;$('#workspace').hidden=false;$('#app-footer').hidden=false;$('#app-nav').hidden=false;$('#logout').hidden=false;
+      await checkModelStatus();
+    }
+    async function checkAuthentication(){
+      try{
+        const response=await fetch('/auth/status');
+        const data=await response.json();
+        if(!response.ok)throw Error(data.error||'Could not check local sign-in.');
+        if(!data.configured){showAuthGate('Authentication is not configured. Copy .env.example to .env, create a password hash and session secret using the development setup guide, then restart the app.','setup');return}
+        if(data.authenticated){await enterWorkspace();return}
+        showAuthGate('Sign in with the local researcher account configured in .env.');
+      }catch(error){showAuthGate(error instanceof TypeError?'Cannot reach the local app. Start app/server.py and reload this page.':error.message,'login',true)}
+    }
+    function clearSessionData(){files.forEach(file=>URL.revokeObjectURL(file.url));files=[];done=[];reset();draw();$('#msg').textContent=''}
+    $('#login-form').onsubmit=async event=>{
+      event.preventDefault();const button=$('#login-submit');button.disabled=true;button.textContent='Signing in…';$('#auth-message').className='status';$('#auth-message').textContent='Checking your sign-in…';
+      try{
+        const response=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#username').value,password:$('#password').value})});
+        const data=await response.json();
+        if(!response.ok){showAuthGate(data.error||'Could not sign in.',data.code==='AUTH_NOT_CONFIGURED'?'setup':'login',true);return}
+        $('#login-form').reset();await enterWorkspace();
+      }catch(error){showAuthGate(error instanceof TypeError?'Cannot reach the local app. Check that app/server.py is running.':error.message,'login',true)}
+      finally{button.disabled=false;button.textContent='Sign in'}
+    };
+    $('#password-toggle').onclick=()=>{const field=$('#password'),show=field.type==='password';field.type=show?'text':'password';$('#password-toggle').textContent=show?'Hide':'Show';$('#password-toggle').setAttribute('aria-pressed',String(show))};
+    $('#logout').onclick=async()=>{
+      try{await fetch('/logout',{method:'POST'})}catch{}
+      clearSessionData();showAuthGate('You have signed out. Sign in again to use the local research app.');
+    };
     function draw(){
       $('#thumbs').replaceChildren(...files.map((f,i)=>el('figure',{className:'thumb',role:'listitem'},el('img',{src:f.url,alt:'Preview of '+f.file.name}),el('button',{className:'remove',textContent:'×',ariaLabel:'Remove '+f.file.name,disabled:busy,onclick:()=>{URL.revokeObjectURL(f.url);files.splice(i,1);reset();draw()}}),el('figcaption',{textContent:f.file.name}))));
       $('#go').disabled=busy||!files.length;$('#clear').disabled=busy||!files.length;
@@ -316,12 +400,14 @@
     const show=(d,index)=>{$('#detail').replaceChildren(report(d,true));$('#rows').querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))};
     $('#go').onclick=async()=>{
       busy=true;reset();draw();const errors=[],progress=$('#progress');progress.max=files.length;progress.value=0;progress.hidden=false;
+      let sessionExpired=false;
       for(const [i,f] of files.entries()){
         $('#msg').className='status';$('#msg').textContent=`Analyzing image ${i+1} of ${files.length}…`;
-        try{const body=new FormData();body.append('image',f.file);const r=await fetch('/predict',{method:'POST',body}),j=await r.json();if(!r.ok)throw Error(j.error);done.push({...j,name:f.file.name})}
+        try{const body=new FormData();body.append('image',f.file);const r=await fetch('/predict',{method:'POST',body}),j=await r.json();if(r.status===401){sessionExpired=true;break}if(!r.ok)throw Error(j.error);done.push({...j,name:f.file.name})}
         catch(e){errors.push(`${f.file.name}: ${e instanceof TypeError?'Cannot reach the server. Check that server.py is running.':e.message}`)}
         progress.value=i+1;
       }
+      if(sessionExpired){busy=false;clearSessionData();showAuthGate('Your session expired. Sign in again to continue.');return}
       busy=false;draw();$('#msg').className='status'+(errors.length?' error':done.length?' success':'');$('#msg').textContent=errors.length?`Completed ${done.length} of ${files.length} images. ${errors.join(' · ')}`:`Analysis complete. ${done.length} image${done.length===1?'':'s'} ready to review.`;
       if(!done.length)return;
       $('#rows').replaceChildren(...done.map((d,i)=>{const button=el('button',{className:'button',textContent:'View details',ariaLabel:'View prediction details for '+d.name,onclick:()=>show(d,i)});button.setAttribute('aria-pressed','false');return el('tr',{},el('td',{textContent:d.name}),el('td',{},el('span',{className:'grade-pill',textContent:names[d.grade]})),el('td',{textContent:pct(d.probs[d.grade])}),el('td',{},button))}));
@@ -331,7 +417,7 @@
     window.onbeforeprint=()=>$('#print').replaceChildren(el('h2',{textContent:'Knee OA research report · Not a medical diagnosis'}),...done.map(d=>report(d,false)));
     function spy(){const s=[...document.querySelectorAll('section[id]')].filter(x=>!x.hidden&&x.getBoundingClientRect().top<150);let id=s.length?s.at(-1).id:'';if(innerHeight+scrollY>=document.body.scrollHeight-4)id='disc';document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id))}
     addEventListener('scroll',spy,{passive:true});
-    fetch('/status').then(r=>r.json()).then(j=>{if(!j.ready){$('#nomodel').textContent='Model weights are not included. Copy .env.example to .env and set KOA_WEIGHTS to an authorized compatible checkpoint to enable predictions.';$('#nomodel').hidden=false}}).catch(()=>{ $('#nomodel').textContent='Cannot reach the local model service. Start app/server.py, then reload this page.';$('#nomodel').hidden=false });
+    checkAuthentication();
   </script>
 </body>
 </html>

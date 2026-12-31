@@ -53,6 +53,8 @@ Patients and clinicians are not intended users of the predictions for care. The 
 | FR-05 | When a compatible checkpoint is available, the local application shall accept up to 10 JPG or PNG images and return the five class probabilities, the predicted grade, the KL2-or-higher probability, and a Grad-CAM heatmap. | Implemented by the current interface and `/predict` endpoint. |
 | FR-06 | The result interface shall let a user inspect per-image details and save a printable report. | Implemented in the current interface. |
 | FR-07 | The repository shall provide an index linking to the supplied thesis, manuscript, and response-to-reviewers files while preserving their source filenames. | Implemented in `documentation/README.md`. |
+| FR-08 | The local analysis API shall require a locally configured researcher account with an explicit `analyze` permission. | Implemented with signed Flask sessions; account values stay in ignored `.env`. |
+| FR-09 | The server shall reject unsupported, oversized, malformed, or unbounded image uploads and remove temporary upload files after inference. | Implemented with a request limit, extension/MIME checks, Pillow validation, and cleanup. |
 
 ## 6. Quality requirements
 
@@ -63,6 +65,7 @@ Patients and clinicians are not intended users of the predictions for care. The 
 | QR-03 | The local inference path shall not require a checkpoint to be committed to the repository. | The checkpoint is supplied locally through `KOA_WEIGHTS` or the documented local path. |
 | QR-04 | Public repository contents shall exclude raw datasets, local environment files, and generated research outputs unless separately reviewed for sharing. | Repository ignore rules and documentation. |
 | QR-05 | Research limitations and non-clinical use shall be communicated wherever the project or inference interface is described. | README and app disclaimer. |
+| QR-06 | Local credentials and session secrets shall not be committed to the public repository. | `.env` is ignored; `.env.example` contains blank secret values and setup instructions. |
 
 ## 7. Constraints and dependencies
 
@@ -79,7 +82,7 @@ This analysis uses the current repository, application behavior, and documentati
 
 - Dataset access, data-use permissions, and checkpoint provenance are handled by the researcher running the workflow.
 - The supplied document filenames are preserved as given. Their names alone are not used to infer a complete submission chronology.
-- Future decisions may be needed about PDF copies for browser viewing, supported deployment platforms, authentication, multilingual UI, and any additional user roles. These are not requirements of the current local research prototype.
+- The current local prototype now requires one `.env`-configured researcher account for the analysis API. Public registration, password recovery, additional roles, and multilingual UI are not included.
 
 ## 9. Acceptance criteria for the current project scope
 
@@ -142,8 +145,8 @@ The items below are possible additions identified during analysis. They are not 
 
 | Candidate ID | Candidate requirement | Why it may help |
 | --- | --- | --- |
-| C-01 | Add automated tests for `/status`, valid and invalid `/predict` requests, missing or incompatible checkpoints, and cleanup of temporary upload files. | The current tests do not exercise the Flask API, while inference availability depends on external model files. |
-| C-02 | Validate uploaded image content, file size, dimensions, and decode errors on the server, and return consistent per-file error details. | Browser checks are not a substitute for server-side validation. The server currently processes the submitted file and relies on OpenCV to reject unreadable images. |
+| C-01 | Extend backend checks to cover real checkpoint compatibility and inference behavior in an authorized model environment. | Route and permission behavior is tested with stub inference; no checkpoint is included in the repository. |
+| C-02 | Enforce the 10-image queue limit on a server-side batch endpoint if the API changes from one image per request to batch submission. | Current requests contain one image each; the browser enforces the queue limit. |
 | C-03 | Add a checkpoint compatibility check that verifies expected architecture, head type, class count, and model version before serving predictions. | `/status` currently checks whether a file exists, not whether it can be loaded by the configured model. |
 | C-04 | Record a run manifest containing code revision, dependency versions, dataset fingerprint, preprocessing options, task mapping, model/loss, seed, and hardware. | Current metrics store CLI configuration, but a fuller manifest would make results easier to reproduce across environments and data revisions. |
 | C-05 | Add API and end-to-end checks for app launch, upload, progress, partial failures, result display, and report printing. | Existing tests focus on research utilities and do not verify the complete user workflow. |
@@ -164,8 +167,8 @@ The items below are possible additions identified during analysis. They are not 
 | Candidate ID | Candidate requirement | Why it may help |
 | --- | --- | --- |
 | C-12 | Add CSV or JSON export of per-image inference summaries and a downloadable heatmap image. | The current interface provides a printable report but no structured inference export. |
-| C-13 | Add an explicit image-retention statement and server-side upload limits to the local app documentation. | The server uses temporary files and removes them after each prediction, but the user-facing documentation could state this behavior and its limits more clearly. |
-| C-14 | Add a hosted deployment, authentication, or multi-user workflow only if a future user group and data-governance plan require it. | The current application binds to localhost and has no account or hosted-service model. |
+| C-13 | Review the image-retention statement and upload limits when deployment or storage behavior changes. | Current docs describe temporary-file cleanup and the 20 MiB request limit; changes to persistence require an updated retention policy. |
+| C-14 | Add a hosted deployment or multi-user workflow only if a future user group and data-governance plan require it. | The current application binds to localhost and has one configured researcher account, without account management or a user database. |
 | C-15 | Add a Bengali interface or selectable language if intended users need it. | The current interface and technical documentation are in English; no language requirement has yet been confirmed. |
 | C-16 | Provide PDF reading copies of the supplied Word documents and link both formats from the index if direct browser viewing is important. | The current repository preserves the original DOCX files, and browser preview support can vary. |
 | C-17 | Audit the interface against an agreed accessibility target, including keyboard navigation, contrast, screen-reader announcements, and small-screen behavior. | The interface already includes several accessibility features, but no formal conformance audit is recorded. |
@@ -186,7 +189,7 @@ The items below are possible additions identified during analysis. They are not 
 
 ## 15. Prioritization guidance
 
-The current core is the research pipeline, reproducibility, accurate limitations, and local inference when an authorized checkpoint is available. Candidate additions C-01 through C-06 address the most direct gaps in reliability and experiment traceability. Calibration, uncertainty, expanded validation, and ROI annotation practice are research improvements. Hosted access, authentication, exports, and localization depend on a confirmed product audience and data-handling requirements.
+The current core is the research pipeline, reproducibility, accurate limitations, and authenticated local inference when an authorized checkpoint is available. Candidate additions C-01 through C-06 address the most direct gaps in reliability and experiment traceability. Calibration, uncertainty, expanded validation, and ROI annotation practice are research improvements. Hosted access, multi-user accounts, exports, and localization depend on a confirmed product audience and data-handling requirements.
 
 No candidate in Section 13 should be treated as approved scope until it is selected in the next planning step.
 
@@ -225,7 +228,7 @@ Success is measured by completion of the milestone acceptance gates in Section 1
 | Local demo | Make a research checkpoint easier to inspect. | Local Flask service, image validation, checkpoint compatibility, probabilities, predicted KL grade, Grad-CAM view, status/errors, and printable output. | Hosted multi-user service, patient record integration, diagnosis, or treatment advice. |
 | Public research package | Make the project understandable and reproducible. | Setup guide, data-use and environment notes, method/result documentation, manuscript and thesis index, requirements traceability, and versioned release notes. | Redistribution of datasets, unapproved checkpoints, or unreviewed patient-level outputs. |
 
-Calibration, uncertainty-based abstention, PDF mirrors, structured exports, formal accessibility conformance, authentication, and hosted deployment remain candidate additions. They need a scope decision before implementation.
+Calibration, uncertainty-based abstention, PDF mirrors, structured exports, formal accessibility conformance, multi-user account management, and hosted deployment remain candidate additions. They need a scope decision before implementation. A single configured local researcher login is implemented for the browser analysis interface.
 
 ### 16.4 Deliverables and milestone gates
 

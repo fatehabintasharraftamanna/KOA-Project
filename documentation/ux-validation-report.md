@@ -4,6 +4,8 @@
 **Validation date:** 2027-01-01
 **Scope:** `app/static/index.html` and the local Flask routes used by its one-page analyze flow.
 
+This report's route findings are a historical snapshot from before the local login and upload-validation update. Current backend behavior is covered by `tests/test_server.py` and [backend development documentation](backend-development.md).
+
 ## 1. Validation goals
 
 - Check whether a first-time research user can find the main task and understand file/checkpoint requirements.

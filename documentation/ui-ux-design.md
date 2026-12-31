@@ -77,7 +77,7 @@ flowchart TD
 | No page-level horizontal overflow | Designed for | Tables use an internal horizontal-scroll wrapper. Verify on target browser sizes during QA. |
 | Loading, success, error, and empty states | Present and refined | Checkpoint notice, progress, selected-file queue, completion/partial errors, and results visibility. No checkpoint still blocks predictions with an actionable notice. |
 | Destructive-action confirmation | Not needed in current scope | Queue changes are reversible and no saved records are deleted. |
-| Authentication, password visibility, MFA | Not applicable | No login or hosted user account exists. |
+| Authentication, password visibility, MFA | Local login gate and password visibility toggle are implemented; MFA is not in scope for this single-user loopback app. | There is one configured researcher account and no hosted user management. |
 
 ## 6. Refinements made in this update
 

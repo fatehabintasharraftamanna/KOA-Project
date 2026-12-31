@@ -58,7 +58,7 @@ Use `requirements-app.txt` instead for the local UI only. These commands avoid c
 
 The dependency files include `torch` and `torchvision`. If a local GPU/CUDA build is needed, select the exact OS, package manager, Python, and compute platform in the [official PyTorch install selector](https://pytorch.org/get-started/locally/) before installing; do not guess a CUDA wheel. The local Flask inference adapter runs on CPU. The documented training workflow is intended for a suitable GPU environment such as Kaggle.
 
-## 4. Configure the local checkpoint path
+## 4. Configure local sign-in and the model checkpoint
 
 Copy the template to a local `.env` file:
 
@@ -66,13 +66,22 @@ Copy the template to a local `.env` file:
 Copy-Item .env.example .env
 ```
 
+Create a password hash and a random Flask session secret locally. These commands prompt for the password without printing it, then print values to copy into `.env`:
+
+```powershell
+.\.venv\Scripts\python.exe -c "from getpass import getpass; from werkzeug.security import generate_password_hash; print(generate_password_hash(getpass('Local app password: ')))"
+.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Set `KOA_APP_USERNAME`, `KOA_APP_PASSWORD_HASH`, and `KOA_SESSION_SECRET` in `.env`. Keep the generated values private. The account is a single local researcher account; the project does not provide public registration, a user database, or remote identity management.
+
 Edit `KOA_WEIGHTS` in `.env` to point to an authorized compatible checkpoint. The template uses `app/weights/best.pt`; use a Windows absolute path with forward slashes if the checkpoint is elsewhere:
 
 ```dotenv
 KOA_WEIGHTS=C:/models/authorized/koa-best.pt
 ```
 
-The `app/weights/best.pt` file is ignored by Git. The public repository does not distribute model weights. Never add `.env`, raw X-ray data, checkpoints, or patient-level outputs to a commit. The local `.env` is loaded by the inference module and VS Code launch profiles.
+The `app/weights/best.pt` file is ignored by Git. The public repository does not distribute model weights. Never add `.env`, raw X-ray data, checkpoints, or patient-level outputs to a commit. The local `.env` is loaded by the inference module and VS Code launch profiles. The login screen reports if sign-in is not configured; `/status` and `/predict` remain unavailable until a password hash and session secret are set.
 
 ## 5. Run and debug the local app
 
@@ -82,7 +91,7 @@ From the repository root:
 .\.venv\Scripts\python.exe app\server.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000). If no compatible checkpoint exists, the page still loads and displays a model-not-ready message; predictions remain unavailable. In VS Code, use **Run local Flask analyzer** from Run and Debug. Stop the server with `Ctrl+C` in the terminal.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and sign in with the local account. If no compatible checkpoint exists, the page displays a model-not-ready message; predictions remain unavailable. In VS Code, use **Run local Flask analyzer** from Run and Debug. Stop the server with `Ctrl+C` in the terminal.
 
 On macOS/Linux:
 

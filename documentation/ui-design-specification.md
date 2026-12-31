@@ -11,7 +11,7 @@
 | Platform | Responsive browser page served from a local Flask process; intended for desktop, tablet, and mobile web access to the same local process. |
 | Brand | Existing “Knee OA Analyzer” name and KOA mark; navy and teal palette from the implemented page. |
 | Design principle | Make the next action obvious, explain model state and errors, pair visual probability with a number, and keep research-only limits visible. |
-| Architecture source | The current app and documented system architecture. No login, database, hosted user area, or extra product pages are assumed. |
+| Architecture source | The current app and documented system architecture. It includes a local login/setup gate, with no database, hosted user area, or extra product pages. |
 
 This is a project-specific specification for the existing page. It does not claim participant research or a completed external design-reference study; see the [UI/UX review](ui-ux-design.md) for research and validation status.
 
@@ -28,7 +28,7 @@ This is a project-specific specification for the existing page. It does not clai
 | Research disclaimer | Keep non-clinical limitation prominent. | Research-only warning and care-decision limitation. | Default and print context. |
 | System feedback | Tell user what happened. | Model readiness notice, upload validation, per-image progress, success or partial errors. | Ready/missing/unreachable; loading; success; partial/all failure. |
 
-Sitemap: one route (`/`) with in-page anchors `#upload`, `#results` (conditional), `#method`, `#project`, and `#disc`. No sidebar, breadcrumbs, login, profile, dashboard, management table, or 404 product view is needed for the present local page. Flask's generic server errors are implementation responses rather than designed product pages.
+Sitemap: one route (`/`) with a local sign-in/setup gate and, after sign-in, in-page anchors `#upload`, `#results` (conditional), `#method`, `#project`, and `#disc`. No sidebar, breadcrumbs, profile, dashboard, management table, or 404 product view is needed for the present local page. Flask's generic server errors are implementation responses rather than designed product pages.
 
 ## 3. Design foundation and tokens
 
@@ -113,7 +113,7 @@ These are current CSS breakpoints/layout rules, not a claim of testing on every 
 | Disclaimer panel | Warning/default | Persistent research-only heading and plain-language statement. |
 | Print report | Print action, print stylesheet | Uses browser print/save-to-PDF; report heading repeats non-diagnostic limitation. |
 
-There is no current dropdown, checkbox, radio group, toggle, modal, pagination, toast, tabs, login form, or sidebar. Do not create component variants for controls the product does not use. Queue clear/removal is reversible, so no confirmation dialog is needed.
+The sign-in gate has labeled username/password fields and a password visibility toggle. There is no current dropdown, checkbox, radio group, modal, pagination, toast, tabs, or sidebar. Queue clear/removal is reversible, so no confirmation dialog is needed.
 
 ## 5. Interaction state table
 

@@ -57,14 +57,16 @@ The project has an offline research pipeline and an optional local inference app
 
 ### Frontend architecture
 
-The frontend is one static HTML page with browser-native CSS and JavaScript. It keeps selected files and completed predictions in browser memory, shows previews and progress, and submits each selected image separately to the local API. Results include KL probabilities, a heatmap overlay, and a browser print view.
+The frontend is one static HTML page with browser-native CSS and JavaScript. It first checks the local researcher sign-in, then keeps selected files and completed predictions in browser memory, shows previews and progress, and submits each selected image separately to the local API. Results include KL probabilities, a heatmap overlay, and a browser print view.
 
 ```mermaid
 flowchart LR
     User[Researcher] --> Page[Static page<br/>app/static/index.html]
     Page --> Upload[Image selection<br/>browse or drag and drop]
     Upload --> State[Browser state<br/>files, previews, results]
-    Page --> StatusRequest[GET /status]
+    Page --> AuthRequest[GET /auth/status]
+    AuthRequest --> Login[Local sign-in gate]
+    Login --> StatusRequest[GET /status]
     StatusRequest --> API[Same-origin Flask API]
     API --> Status[Readiness notice]
     State --> PredictRequest[POST /predict<br/>one file at a time]
@@ -76,13 +78,15 @@ flowchart LR
 
 ### Backend architecture
 
-Flask serves the page and handles `/status` and `/predict`. The inference adapter loads the configured ConvNeXt-Tiny checkpoint lazily on CPU. For each image it applies grayscale/inversion handling and project preprocessing, calculates five KL probabilities, creates Grad-CAM, returns JSON, and removes the temporary upload.
+Flask serves the page and handles local authentication, readiness, and prediction requests. A configured researcher session with the `analyze` permission is required for `/status` and `/predict`. The inference adapter loads the configured ConvNeXt-Tiny checkpoint lazily on CPU. For each image it validates and preprocesses the upload, calculates five KL probabilities, creates Grad-CAM, returns JSON, and removes the temporary upload. See the [backend development guide](documentation/backend-development.md) for setup and API details.
 
 ```mermaid
 flowchart TD
     Browser[Browser page] --> Routes[Flask routes<br/>app/server.py]
-    Routes --> Status[GET /status<br/>checkpoint path check]
-    Routes --> Predict[POST /predict<br/>one image]
+    Routes --> Auth[GET /auth/status, POST /login, /logout]
+    Routes --> Guard[Signed session and analyze permission]
+    Guard --> Status[GET /status<br/>checkpoint path check]
+    Guard --> Predict[POST /predict<br/>one validated image]
     Predict --> Temp[Temporary upload file]
     Temp --> Adapter[Inference adapter<br/>app/inference.py]
     Checkpoint[Local checkpoint<br/>KOA_WEIGHTS] --> Adapter
@@ -132,8 +136,9 @@ The browser and Flask server use a same-origin JSON API. The browser checks read
 | Endpoint | Purpose | Current behavior |
 | --- | --- | --- |
 | `GET /` | Serve the application page. | Returns `app/static/index.html`. |
-| `GET /status` | Check checkpoint availability. | Returns `{"ready": true/false}` based on whether the configured file exists. It does not verify that the checkpoint loads successfully. |
-| `POST /predict` | Analyze one image. | Accepts multipart field `image` and returns the predicted grade, five probabilities, KL2-or-higher probability, inversion flag, and base64 PNG data for the processed image and heatmap. |
+| `GET /auth/status`, `POST /login`, `POST /logout` | Check or change local sign-in state. | One configured researcher account; the login screen explains local setup when secrets are missing. |
+| `GET /status` | Check checkpoint availability. | Requires the `analyze` permission and returns `{"ready": true/false}` based on whether the configured file exists. It does not verify that the checkpoint loads successfully. |
+| `POST /predict` | Analyze one image. | Requires the `analyze` permission, validates a JPG/PNG upload up to 20 MiB, and returns the predicted grade, five probabilities, KL2-or-higher probability, inversion flag, and base64 PNG data for the processed image and heatmap. |
 
 ```mermaid
 sequenceDiagram
@@ -160,7 +165,7 @@ sequenceDiagram
     UI-->>User: Results and per-image details
 ```
 
-Missing image fields return `400`, a missing checkpoint returns `503`, and an inference exception returns `500`. Server-side size and decoded-image validation, API schema versioning, and stable error codes are not implemented yet. The local app binds to `127.0.0.1`; hosting it would require a separate security and deployment design.
+Missing image fields return `400`; oversized or unsupported uploads return `413`/`415`, and invalid decoded images return `422`. The local app binds to `127.0.0.1`; hosting it would require production serving, HTTPS, deployment-grade throttling, and a separate security and deployment design. API schema versioning and model identifiers are not implemented.
 
 ## Technologies
 
@@ -213,7 +218,7 @@ The local analyzer uses a single-page flow: understand the research tool, check 
 
 The [UI/UX Design Review and Improvement Record](documentation/ui-ux-design.md) maps the supplied checklist to the implemented page, records the current flow and provisional user needs, and separates completed refinements from follow-up work. Participant research, a Figma prototype, formal WCAG contrast audit, and device-based usability testing have not been completed or claimed.
 
-The [UI Design System and Developer Handoff](documentation/ui-design-specification.md) specifies this app’s pages, color and typography tokens, spacing, responsive grid, component variants, interaction states, Figma workspace organization, and implementation handoff. It is based on the actual single-page Flask interface; no dashboard, sign-in, or database screens are assumed.
+The [UI Design System and Developer Handoff](documentation/ui-design-specification.md) specifies this app’s pages, color and typography tokens, spacing, responsive grid, component variants, interaction states, Figma workspace organization, and implementation handoff. It is based on the actual single-page Flask interface and includes the local sign-in/setup gate; no dashboard or database screens are assumed.
 
 The [UX Validation Report](documentation/ux-validation-report.md) records the existing test-suite and Flask route smoke-check results, selected contrast calculations, the focus-ring fix, and the validation work still blocked by unavailable browser/model/user sessions. It does not claim participant testing or complete WCAG validation.
 
@@ -284,9 +289,9 @@ On Windows, run `START_APP.bat`. With the virtual environment already set up, yo
 
 On macOS/Linux, run `.venv/bin/python app/server.py` from the repository root.
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Upload a supported knee X-ray to view the five KL probabilities, the KL2-or-higher probability, and a Grad-CAM overlay. The app also accepts the optional `KOA_WEIGHTS` environment variable for a compatible checkpoint path.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and sign in with the researcher account configured in `.env`. The app accepts a supported knee X-ray and returns the five KL probabilities, the KL2-or-higher probability, and a Grad-CAM overlay. Authentication setup commands and API details are in the [backend development guide](documentation/backend-development.md).
 
-The default checkpoint path is `app/weights/best.pt`, which is intentionally excluded from Git. Copy `.env.example` to `.env` and set `KOA_WEIGHTS` to an authorized compatible checkpoint. PowerShell environment variables also work:
+The default checkpoint path is `app/weights/best.pt`, which is intentionally excluded from Git. Copy `.env.example` to `.env`, set the researcher username, password hash, and session secret, then set `KOA_WEIGHTS` to an authorized compatible checkpoint. PowerShell environment variables also work for the model path:
 
 ```powershell
 $env:KOA_WEIGHTS = "C:\path\to\authorized\best.pt"
@@ -299,7 +304,7 @@ On macOS/Linux:
 KOA_WEIGHTS=/path/to/authorized/best.pt .venv/bin/python app/server.py
 ```
 
-Without a checkpoint, the application page can load, but prediction requests are unavailable.
+Keep `.env` private; it is ignored by Git. Without configured sign-in, the page shows setup guidance and prediction routes remain locked. Without a checkpoint, the signed-in page shows that predictions are unavailable.
 
 ### Reproduce research workflows
 

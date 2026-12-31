@@ -20,7 +20,7 @@ flowchart LR
     Researcher[Researcher]
     Browser[Browser<br/>static HTML, CSS, JavaScript]
     Flask[Flask app<br/>127.0.0.1:5000]
-    API[Routes<br/>/, /status, /predict]
+    API[Routes<br/>/, /auth/status, /login, /logout,<br/>/status, /predict]
     Adapter[Inference adapter<br/>app/inference.py]
     Prep[Image read and preprocessing<br/>grayscale, inversion, resize, normalize]
     Model[ConvNeXt-Tiny<br/>soft-label 5-class checkpoint]
@@ -70,11 +70,14 @@ The frontend is a single static page in `app/static/index.html`. It uses browser
 
 ### 3.2 Frontend state and request flow
 
-The page keeps selected files, completed predictions, and the busy flag in browser memory. It does not persist this state after the page is closed or refreshed. The browser requests `/status` when the page loads. On analysis, it sends each selected file as a separate request to `/predict` in sequence. A failed image does not prevent later selected images from being attempted.
+The page keeps selected files, completed predictions, and the busy flag in browser memory. It does not persist this state after the page is closed or refreshed. The browser checks `/auth/status`, then shows a local sign-in gate or opens the workspace. After authentication it requests `/status`. On analysis, it sends each selected file as a separate request to `/predict` in sequence. A failed image does not prevent later selected images from being attempted.
 
 ```mermaid
 flowchart TD
-    Start[Page loads] --> Status[GET /status]
+    Start[Page loads] --> Auth[GET /auth/status]
+    Auth -->|Not signed in| Login[POST /login]
+    Login --> Status[GET /status]
+    Auth -->|Signed in| Status
     Status --> Ready{Checkpoint file present?}
     Ready -->|No| Notice[Show model unavailable notice]
     Notice --> Idle[Allow image selection]
@@ -105,7 +108,7 @@ flowchart TD
 
 ### 4.1 Flask service and inference layers
 
-`app/server.py` starts a Flask development server bound to `127.0.0.1:5000`. It serves the static page and exposes the readiness and prediction routes. `app/inference.py` is the model adapter. It resolves the checkpoint path from `KOA_WEIGHTS` or the default `app/weights/best.pt` path.
+`app/server.py` starts a Flask development server bound to `127.0.0.1:5000`. It serves the static page, checks a locally configured researcher login, and exposes authenticated readiness and prediction routes. `app/inference.py` is the model adapter. It resolves the checkpoint path from `KOA_WEIGHTS` or the default `app/weights/best.pt` path. See the [backend development guide](backend-development.md) for route contracts and request validation.
 
 The adapter loads the model lazily onto CPU and caches it in process memory after the first inference. The current application model is ConvNeXt-Tiny with a five-class soft-label head. It reads an image in grayscale, checks for a likely inversion, applies the research preprocessing pipeline, calculates class probabilities, selects the highest-probability grade, and creates a Grad-CAM heatmap.
 
@@ -133,17 +136,19 @@ flowchart TD
 ### 4.2 Backend responsibilities
 
 - Serve the interface from the same origin as the API.
+- Verify the configured researcher account and issue/clear the signed local session cookie.
+- Enforce the role's `analyze` permission on readiness and prediction routes.
 - Report whether a checkpoint path exists.
-- Accept a multipart image field for prediction.
+- Accept a multipart image field for prediction with request-size, MIME, decoded-format, and dimension checks.
 - Create a temporary file using the uploaded filename extension, call inference, and remove the temporary file after request processing.
 - Return the grade, five probabilities, KL2-or-higher probability, inversion flag, processed image, and heatmap.
 - Keep model objects in the Flask worker process memory after lazy initialization.
 
 ### 4.3 Backend boundaries and deployment notes
 
-The current app is a local research demo. It has no account system, database, queue, background worker, or multi-process model service. The Flask server runs with the development server and binds to loopback. This is appropriate for local exploration only.
+The current app is a local research demo with one `.env`-configured researcher account. It has no user database, account management, queue, background worker, or multi-process model service. The Flask server runs with the development server and binds to loopback. This is appropriate for local exploration only.
 
-Before exposing the service on a network, the design needs production serving, authentication and authorization, TLS, request size limits, server-side image validation, rate limits, structured logging that avoids image content, and an explicit retention policy. Those are proposed requirements for a future hosted service, not properties of this code.
+Before exposing the service on a network, the design needs production serving, HTTPS with secure cookies, a deployment-grade rate limiter, structured logging that avoids image content, and an explicit retention policy. The current app already has local session authentication, route permission checks, a request size cap, image validation, and a process-local login throttle. Those local controls do not make it a hosted service.
 
 ## 5. Database and storage architecture
 
@@ -234,8 +239,11 @@ If a future approved scope requires multiple users or shared history, use Postgr
 | Method and path | Purpose | Request | Success response | Current errors |
 | --- | --- | --- | --- | --- |
 | `GET /` | Serve the static application page. | No body. | `index.html`. | Flask static-file error if the file is unavailable. |
-| `GET /status` | Report checkpoint file availability. | No body. | JSON such as `{"ready": true}`. | A service/network failure is shown by the browser. `ready` checks file existence only and does not prove that the checkpoint can be loaded. |
-| `POST /predict` | Analyze one image. | `multipart/form-data` with field `image`. | JSON shown below. | `400` when no image field is sent, `503` when checkpoint path is absent, and `500` when image inference raises an exception. |
+| `GET /auth/status` | Report local sign-in configuration and session state. | No body. | JSON with `configured`, `authenticated`, and `role`. | `200`; the UI displays setup guidance if auth is not configured. |
+| `POST /login` | Create a researcher session. | JSON with `username` and `password`. | JSON with `authenticated` and `role`. | `400` missing fields, `401` invalid credentials, `429` rate-limited, `503` missing or invalid auth config. |
+| `POST /logout` | Clear the local session. | No body. | `{"authenticated": false}`. | `200`. |
+| `GET /status` | Report checkpoint file availability. | No body; requires `analyze`. | JSON such as `{"ready": true}`. | `401` unauthenticated, `403` missing permission. `ready` checks file existence only and does not prove the checkpoint can be loaded. |
+| `POST /predict` | Analyze one image. | `multipart/form-data` with field `image`; requires `analyze`. | JSON shown below. | `400` missing image, `413` too large, `415` unsupported type, `422` invalid decoded image, `500` inference failure, or `503` unconfigured authentication. |
 
 Example successful response structure. Values are illustrative and not a prediction result.
 
@@ -264,7 +272,10 @@ sequenceDiagram
     participant Model as PyTorch model and Grad-CAM
 
     User->>UI: Select one or more JPG/PNG files
-    UI->>Flask: GET /status
+    UI->>Flask: GET /auth/status
+    Flask-->>UI: configured and authenticated state
+    UI->>Flask: POST /login when needed
+    UI->>Flask: GET /status with signed session
     Flask->>Adapter: available()
     Adapter-->>Flask: checkpoint path exists or not
     Flask-->>UI: {ready: boolean}
@@ -284,19 +295,19 @@ sequenceDiagram
 ### 6.3 API behavior and current gaps
 
 - The browser sends separate requests rather than one multi-image API request. It processes its queue sequentially and can show partial completion if some requests fail.
-- The current API contract is informal. There is no schema version, model version, stable machine-readable error code, or request identifier.
-- The API does not currently set an explicit upload-size cap or validate decoded image dimensions at the Flask boundary.
+- The current API contract has stable error codes, but no schema version, model version, or request identifier.
+- The server caps requests at 20 MiB and the inference adapter validates decoded image format and dimensions. The browser's 10-image selection count is enforced client-side; each image is a separate request.
 - The server checks whether the checkpoint file exists, while model load compatibility is discovered only during inference.
 - The image and heatmap are embedded as base64 in JSON. This keeps the current same-origin flow simple but increases response size. A future API could return image URLs or binary content if larger batches or hosted traffic require it.
 - CORS configuration is not needed for the current same-origin local page. Cross-origin access should not be enabled without a clear deployment need and security review.
 
 ### 6.4 Future API improvements, if selected
 
-1. Validate file size, decoded format, dimensions, and image count on the server, with consistent `400`, `413`, `415`, and `422` error responses.
+1. Enforce the browser's batch count on a server-side batch endpoint if a batch API is introduced; current separate requests already validate each image.
 2. Add a stable response schema version, model/checkpoint identifier, and error code.
 3. Add request IDs and structured logs that record timing and status but do not log image content or sensitive filenames.
 4. Use a batch endpoint only if measured request overhead or user requirements justify it. Preserve a per-image status in any batch response.
-5. Add authentication, authorization, TLS, rate limits, and production WSGI serving only for an approved network deployment.
+5. Add production WSGI serving, HTTPS with secure cookies, and deployment-grade throttling only for an approved network deployment.
 
 ## 7. Research pipeline architecture
 
