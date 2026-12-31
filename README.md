@@ -23,6 +23,117 @@ The source dataset, trained model weights, image-level outputs, and generated re
 - Generate saliency explanations and optional ROI-localization analyses.
 - Run an optional local Flask inference interface when an authorized compatible checkpoint is supplied.
 
+## System architecture
+
+The project has an offline research pipeline and an optional local inference app. The diagrams below show the current implementation. The complete design and future options are in the [system architecture document](documentation/system-architecture.md).
+
+### Frontend architecture
+
+The frontend is one static HTML page with browser-native CSS and JavaScript. It keeps selected files and completed predictions in browser memory, shows previews and progress, and submits each selected image separately to the local API. Results include KL probabilities, a heatmap overlay, and a browser print view.
+
+```mermaid
+flowchart LR
+    User[Researcher] --> Page[Static page<br/>app/static/index.html]
+    Page --> Upload[Image selection<br/>browse or drag and drop]
+    Upload --> State[Browser state<br/>files, previews, results]
+    Page --> StatusRequest[GET /status]
+    StatusRequest --> API[Same-origin Flask API]
+    API --> Status[Readiness notice]
+    State --> PredictRequest[POST /predict<br/>one file at a time]
+    PredictRequest --> API
+    API --> Results[Results table and image details]
+    Results --> Explain[Probability bars and Grad-CAM overlay]
+    Explain --> Print[Browser print report]
+```
+
+### Backend architecture
+
+Flask serves the page and handles `/status` and `/predict`. The inference adapter loads the configured ConvNeXt-Tiny checkpoint lazily on CPU. For each image it applies grayscale/inversion handling and project preprocessing, calculates five KL probabilities, creates Grad-CAM, returns JSON, and removes the temporary upload.
+
+```mermaid
+flowchart TD
+    Browser[Browser page] --> Routes[Flask routes<br/>app/server.py]
+    Routes --> Status[GET /status<br/>checkpoint path check]
+    Routes --> Predict[POST /predict<br/>one image]
+    Predict --> Temp[Temporary upload file]
+    Temp --> Adapter[Inference adapter<br/>app/inference.py]
+    Checkpoint[Local checkpoint<br/>KOA_WEIGHTS] --> Adapter
+    Adapter --> Prep[Grayscale, inversion check,<br/>resize and normalization]
+    Prep --> Model[ConvNeXt-Tiny<br/>five-class probabilities]
+    Model --> CAM[Grad-CAM for predicted class]
+    Model --> Response[JSON response with probabilities]
+    CAM --> Response
+    Response --> Browser
+    Temp --> Cleanup[Remove temporary file]
+```
+
+### Database and storage architecture
+
+The current app has **no database** and does not save prediction history. Current browser results are held in memory. Each uploaded image is temporarily written for inference and then deleted. The separate research workflow reads an authorized dataset and writes runs, checkpoints, metrics, and figures to a local `results/` directory.
+
+```mermaid
+flowchart LR
+    BrowserMemory[Browser memory<br/>current session results]
+    API[Local Flask API]
+    TempFile[OS temporary file<br/>one uploaded image]
+    Checkpoint[Local checkpoint<br/>configured by KOA_WEIGHTS]
+    ModelMemory[Flask process memory<br/>loaded model]
+    Dataset[Authorized research dataset<br/>local or hosted workspace]
+    CLI[Offline research scripts]
+    Results[Local results directory<br/>runs, tables, figures]
+    GitHub[GitHub current tree<br/>code and public documents]
+
+    BrowserMemory -->|request| API
+    API --> TempFile
+    TempFile -->|read for inference then delete| ModelMemory
+    Checkpoint -->|loaded at first inference| ModelMemory
+    ModelMemory -->|prediction response| API
+    API --> BrowserMemory
+    Dataset --> CLI
+    CLI --> Results
+    GitHub -. excludes current data, checkpoints, and outputs .-> Dataset
+    GitHub -.-> Results
+```
+
+If saved prediction history is later required, the detailed design proposes SQLite for a single-user local app or PostgreSQL with private object storage for an approved hosted service. Neither database option is currently implemented. Earlier public Git commits do contain tracked versions of model checkpoints and research outputs, even though they are absent from the current tree.
+
+### API architecture
+
+The browser and Flask server use a same-origin JSON API. The browser checks readiness on page load, then sends one multipart image request at a time. The current API endpoints are:
+
+| Endpoint | Purpose | Current behavior |
+| --- | --- | --- |
+| `GET /` | Serve the application page. | Returns `app/static/index.html`. |
+| `GET /status` | Check checkpoint availability. | Returns `{"ready": true/false}` based on whether the configured file exists. It does not verify that the checkpoint loads successfully. |
+| `POST /predict` | Analyze one image. | Accepts multipart field `image` and returns the predicted grade, five probabilities, KL2-or-higher probability, inversion flag, and base64 PNG data for the processed image and heatmap. |
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Browser UI
+    participant API as Flask API
+    participant Temp as Temporary file
+    participant Infer as Inference adapter
+    participant Model as Model and Grad-CAM
+
+    User->>UI: Select up to 10 JPG/PNG images
+    UI->>API: GET /status
+    API-->>UI: {ready: boolean}
+    loop Each selected image, sequentially
+        UI->>API: POST /predict with multipart image
+        API->>Temp: Save uploaded image
+        API->>Infer: Run prediction using temp path
+        Infer->>Model: Preprocess, classify, explain
+        Model-->>Infer: Probabilities and heatmap
+        Infer-->>API: Result values and encoded PNGs
+        API->>Temp: Delete temporary upload
+        API-->>UI: JSON result or error
+    end
+    UI-->>User: Results and per-image details
+```
+
+Missing image fields return `400`, a missing checkpoint returns `503`, and an inference exception returns `500`. Server-side size and decoded-image validation, API schema versioning, and stable error codes are not implemented yet. The local app binds to `127.0.0.1`; hosting it would require a separate security and deployment design.
+
 ## Technologies
 
 - **Python 3.10+**, **PyTorch**, **torchvision**, and **timm**
