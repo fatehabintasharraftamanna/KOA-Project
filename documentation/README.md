@@ -1,15 +1,31 @@
-# Academic Documentation Index
+# Thesis and Manuscript Files
 
-## Public distribution status
+This index links to the thesis, manuscript, and reviewer-response Word files supplied for this repository. The original filenames and document contents are preserved so readers can access the submitted and revised versions individually.
 
-No academic documents are currently confirmed for public redistribution. The repository does not specify a license, and public availability alone does not establish permission to redistribute documents. This index therefore contains no document titles or download links.
+The filenames indicate version labels such as `R2`, `Marked`, and `Blinded`. They do not establish a complete chronology, so no additional ordering is inferred here.
 
-| Category | Documents | Status |
-| --- | --- | --- |
-| Thesis | None listed | Rights not verified |
-| Research papers | None listed | Publication and redistribution rights not verified |
-| Course syllabuses | None found | No syllabus files identified |
-| References | None found | No standalone reference-paper files identified |
-| Supplementary materials | None listed | Rights not verified |
+## Thesis versions
 
-Unpublished manuscripts, reviewer correspondence, marked or blinded revisions, and thesis or paper files with unverified rights are intentionally excluded. No publication details or references are asserted here. Add a document only after its public-distribution rights and publication status are confirmed.
+- [Knee_OA_Thesis_v4.docx](thesis/Knee_OA_Thesis_v4.docx)
+- [Knee_OA_Thesis_v4 (1).docx](thesis/Knee_OA_Thesis_v4%20%281%29.docx)
+- [Knee_OA_Thesis_v4_1.docx](thesis/Knee_OA_Thesis_v4_1.docx)
+
+`Knee_OA_Thesis_v4.docx` and `Knee_OA_Thesis_v4 (1).docx` are identical copies with different filenames.
+
+## Manuscripts and submission materials
+
+- [IRJIST_164_Final_Manuscript.docx](research-papers/IRJIST_164_Final_Manuscript.docx)
+- [Knee_OA_Paper_IRJIST.docx](research-papers/Knee_OA_Paper_IRJIST.docx)
+- [Manuscript_Blinded.docx](research-papers/Manuscript_Blinded.docx)
+- [Manuscript_Blinded (1).docx](research-papers/Manuscript_Blinded%20%281%29.docx)
+- [Revised_Manuscript_Blinded.docx](research-papers/Revised_Manuscript_Blinded.docx)
+- [Revised_Manuscript_Marked.docx](research-papers/Revised_Manuscript_Marked.docx)
+- [Revised_Manuscript_Blinded_R2.docx](research-papers/Revised_Manuscript_Blinded_R2.docx)
+- [Revised_Manuscript_Marked_R2.docx](research-papers/Revised_Manuscript_Marked_R2.docx)
+- [Response_to_Reviewers.docx](research-papers/Response_to_Reviewers.docx)
+
+`Manuscript_Blinded.docx` and `Manuscript_Blinded (1).docx` are identical copies with different filenames.
+
+## Access
+
+The files are available as Word downloads from this public repository. GitHub's browser preview for `.docx` files can vary, so download a file to open it in Microsoft Word or another compatible editor if the preview is unavailable.
