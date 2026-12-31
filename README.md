@@ -53,7 +53,7 @@ The timeline, milestones, risk register, technology plan, and budget assumptions
 
 ## Testing and quality assurance
 
-The current automated suite covers research-core units, database validation, Flask/API behavior, static UI contracts, and an API-to-SQLite end-to-end workflow with stubbed inference. Run it with `python -m pytest -q -p no:cacheprovider`. See the [Testing and QA report](documentation/testing-and-qa.md) for results and limits.
+The full automated suite covers research-core units, database validation, Flask/API behavior, static UI contracts, and an API-to-SQLite end-to-end workflow with stubbed inference. It includes tests from the private backend/database repositories, so clone those folders first if you have access; otherwise run the public checks with `python -m pytest -q tests`. See the [Testing and QA report](documentation/testing-and-qa.md) for results and limits.
 
 Security and performance validation, including data handling, access-control tests, response headers, Windows model-runtime limitations, and outstanding browser/performance benchmarks, is recorded in the [Security and Performance Validation report](documentation/security-performance-validation.md).
 
@@ -300,7 +300,7 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 ```
 
-On macOS/Linux, use `python3.13 -m venv .venv` and `.venv/bin/python -m pip install -r requirements-dev.txt`. For the local app only, install `requirements-app.txt`; the Windows launcher does this automatically. Research-only dependencies are listed in `requirements-research.txt`. See the [full setup guide](documentation/development-environment-setup.md) for `.env`, VS Code, GitHub, test, dataset, and PyTorch notes.
+On macOS/Linux, use `python3.13 -m venv .venv` and `.venv/bin/python -m pip install -r requirements-dev.txt`. For the local app only, install `requirements-app.txt`; the Windows launcher does this automatically. Research-only dependencies are listed in `requirements-research.txt`. See the [installation guide](documentation/development-environment-setup.md) for `.env`, VS Code, GitHub, test, dataset, and PyTorch notes, and the [User Guide](documentation/user-guide.md) for sign-in, image analysis, history, and troubleshooting.
 
 The public snapshot does not contain private backend/database code or a model checkpoint. To run the optional app, clone the two private repositories into this project root (GitHub access is required):
 
@@ -322,6 +322,8 @@ On Windows, run `START_APP.bat`. With the virtual environment already set up, yo
 On macOS/Linux, run `.venv/bin/python backend/server.py` from the repository root.
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and sign in with the researcher account configured in `.env`. The app accepts a supported knee X-ray and returns the five KL probabilities, the KL2-or-higher probability, and a Grad-CAM overlay. Authentication setup commands and API details are in the [backend development guide](documentation/backend-development.md).
+
+For a user-facing walkthrough of upload, result interpretation, local history, sign-out, and common setup messages, see the [User Guide](documentation/user-guide.md). Developers can use the [API Integration reference](documentation/api-integration.md) for request examples and error responses.
 
 The default checkpoint path is `app/weights/best.pt`, which is intentionally excluded from Git. Copy `.env.example` to `.env`, set the researcher username, password hash, and session secret, then set `KOA_WEIGHTS` to an authorized compatible checkpoint. PowerShell environment variables also work for the model path:
 

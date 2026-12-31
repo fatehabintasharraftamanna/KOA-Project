@@ -52,7 +52,75 @@ The UI also supports `DELETE /history/{id}`. It asks for confirmation before rem
 | `GET /history/summary` | `analyze` | None | Prediction count, mean KL2+ probability, and counts for KL0–KL4. |
 | `DELETE /history/{id}` | `analyze` | Batch ID | `{ "deleted": true }`; deletes the batch and child predictions. |
 
-API errors use JSON `{ "error": "…", "code": "…" }`. The UI handles `401` by clearing in-memory results and returning to sign-in. Other errors are shown next to the relevant action. Login can return `400`, `401`, `429`, or `503`; protected routes can return `401` or `403`. Upload validation can return `400`, `413`, `415`, or `422`, inference can return `500`, and local history storage can return `503`.
+## Request examples
+
+The browser uses the session cookie automatically. These examples show the request shapes; replace placeholders locally and do not save a real password or session cookie in shared shell history or a repository.
+
+Sign in with JSON:
+
+```http
+POST /login HTTP/1.1
+Content-Type: application/json
+
+{"username":"<configured researcher>","password":"<local password>"}
+```
+
+Create a batch for two images:
+
+```http
+POST /analysis-batches HTTP/1.1
+Content-Type: application/json
+Cookie: session=<signed session cookie>
+
+{"expected_count":2}
+```
+
+Submit one image as multipart form data. The `item_index` is one-based and must be between 1 and the batch's expected image count. A direct single-image request may omit `batch_id` and `item_index`; the API then creates and completes a one-image history batch automatically.
+
+```http
+POST /predict HTTP/1.1
+Content-Type: multipart/form-data; boundary=<generated boundary>
+Cookie: session=<signed session cookie>
+
+image=<JPG or PNG file>
+batch_id=<batch UUID>
+item_index=1
+```
+
+Typical successful prediction response (image strings shortened):
+
+```json
+{
+  "probs": [0.05, 0.12, 0.55, 0.20, 0.08],
+  "oa_probability": 0.83,
+  "grade": 2,
+  "batch_id": "<batch UUID>",
+  "inverted": false,
+  "original": "<base64 PNG>",
+  "heatmap": "<base64 PNG>"
+}
+```
+
+`grade` is the index of the highest-probability class (0–4). `oa_probability` is the sum of KL2, KL3, and KL4 probabilities. These are model outputs, not clinical findings.
+
+## Error responses
+
+Errors use JSON `{ "error": "Human-readable message", "code": "STABLE_CODE" }`.
+
+| HTTP status | Common code | Meaning |
+| ---: | --- | --- |
+| 400 | `CREDENTIALS_REQUIRED`, `IMAGE_REQUIRED`, `INVALID_BATCH` | Required JSON, upload, count, or item index is missing/invalid. |
+| 401 | `AUTH_REQUIRED`, `INVALID_CREDENTIALS` | Sign in or check the local credentials. |
+| 403 | `FORBIDDEN` | Signed-in session lacks the required role permission. |
+| 404 | `BATCH_NOT_FOUND` | Batch does not exist, belongs to another owner, or is already complete. |
+| 413 | `UPLOAD_TOO_LARGE` | Request is over the 20 MiB server limit. |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | Extension and declared JPG/PNG MIME type do not match an accepted upload type. |
+| 422 | `INVALID_IMAGE` | Inference could not decode or accept the image format/dimensions. |
+| 429 | `LOGIN_RATE_LIMITED` | At least five failed login attempts occurred from this address in the current 15-minute window. `Retry-After` is included. |
+| 500 | `INFERENCE_FAILED`, `INVALID_PREDICTION_RECORD` | Local model execution or result persistence failed. Internal details are logged server-side. |
+| 503 | `AUTH_NOT_CONFIGURED`, `AUTH_MISCONFIGURED`, `DATABASE_UNAVAILABLE` | Local auth or history storage is not configured/available. |
+
+The UI handles `401` by clearing in-memory results and returning to sign-in; other errors are shown beside the relevant action. The login throttle is in-process and resets at restart.
 
 ## Data handling
 
@@ -68,4 +136,4 @@ Uploads are sent only to the local Flask service. The service validates the exte
 
 ## Current boundaries
 
-This contract is for one loopback-only researcher account. It has no public deployment, CORS, external API key, multi-user account system, streaming, or API version prefix. `GET /status` confirms that a checkpoint file exists; it does not load and validate checkpoint compatibility. Any hosted deployment, multi-user history, or external client needs separate authentication, transport, retention, and deployment decisions.
+This contract is for one loopback-only researcher account. It has no public deployment, CORS, external API key, multi-user account system, streaming, or API version prefix. State-changing requests do not yet use CSRF tokens or explicit Origin validation. `GET /status` confirms that a checkpoint file exists; it does not load and validate checkpoint compatibility. Any hosted deployment, multi-user history, or external client needs separate authentication, transport, retention, and deployment decisions.

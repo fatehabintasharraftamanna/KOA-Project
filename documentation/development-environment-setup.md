@@ -8,7 +8,7 @@ This repository uses Git/GitHub for version control, VS Code for editing/debuggi
 | --- | --- |
 | Source control | Public GitHub repository; work from `main` or a feature branch and review `git status` before committing. |
 | IDE | VS Code workspace settings, Python/Pylance extension recommendations, a local Flask launch profile, and a pytest debug profile. |
-| Runtime | Python 3.11–3.13 is the recommended project range. The existing test run used Python 3.13. The full ML dependency install has not been verified in this workspace. |
+| Runtime | Python 3.11–3.13 is the recommended project range. The current test run used Python 3.13.5. App packages installed, but PyTorch's native Windows import currently fails because `libomp140.x86_64.dll` is missing; real inference is blocked until resolved. |
 | Virtual environment | `.venv` at repository root; excluded from Git. |
 | Application dependencies | `requirements-app.txt` for the local inference UI and service. |
 | Research dependencies | `requirements-research.txt` for training, evaluation, explainability, and statistical workflows. |
@@ -73,7 +73,7 @@ Create a password hash and a random Flask session secret locally. These commands
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Set `KOA_APP_USERNAME`, `KOA_APP_PASSWORD_HASH`, and `KOA_SESSION_SECRET` in `.env`. Keep the generated values private. The account is a single local researcher account; the project does not provide public registration, a user database, or remote identity management.
+Set `KOA_APP_USERNAME`, `KOA_APP_PASSWORD_HASH`, and `KOA_SESSION_SECRET` in `.env`. Keep the generated values private. Leave `KOA_COOKIE_SECURE=false` for local HTTP. Set it to `true` only behind an approved HTTPS reverse proxy. The account is a single local researcher account; the project does not provide public registration, a user database, or remote identity management.
 
 Edit `KOA_WEIGHTS` in `.env` to point to an authorized compatible checkpoint. The template uses `app/weights/best.pt`; use a Windows absolute path with forward slashes if the checkpoint is elsewhere:
 
@@ -101,19 +101,25 @@ On macOS/Linux:
 
 `START_APP.bat` is the Windows convenience launcher. It creates `.venv` when missing, installs app requirements, opens the local URL, and starts the Flask process.
 
-## 6. Run the existing tests
+## 6. Run the project tests
+
+The public repository contains research-core and static UI checks. Flask/API and SQLite tests are in the private `backend/` and `database/` repositories; clone those repositories into the project root if you have access. The full suite does not use the real checkpoint and stubs inference in route tests.
+
+With both private repositories cloned, run the complete suite:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+```
+
+If you only have the public repository, run the available public tests:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q tests
 ```
 
-On macOS/Linux:
+On macOS/Linux, replace `.\.venv\Scripts\python.exe` with `.venv/bin/python`.
 
-```bash
-.venv/bin/python -m pytest -q tests
-```
-
-VS Code also provides **Run project tests**. The test set currently covers core metrics, task mapping, data scanning/preprocessing, and class weights; it does not represent browser, Flask route, or real-model end-to-end coverage.
+VS Code also provides **Run project tests**. The latest workspace run completed **26 tests** with pytest. See the [Testing and QA report](testing-and-qa.md) for test categories and limits. Static UI tests do not replace browser testing; stubbed API tests do not validate the real model.
 
 ## 7. Run research workflows
 

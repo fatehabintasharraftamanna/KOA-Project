@@ -16,6 +16,8 @@ The [Security and Performance Validation report](security-performance-validation
 
 For GitHub cloning, VS Code, Python environments, dependency profiles, local environment variables, and running this project, see the [development environment setup guide](development-environment-setup.md).
 
+For the local analyzer's sign-in, upload, result interpretation, history, and troubleshooting steps, see the [User Guide](user-guide.md).
+
 For the local Flask server, configured researcher login, route permissions, upload checks, and request/response behavior, see the [backend development guide](backend-development.md).
 
 For the prepared production-serving, domain, DNS, TLS, storage, monitoring, and release-gate plan, see [Deployment and Hosting](deployment-hosting.md).
