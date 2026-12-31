@@ -18,6 +18,8 @@ For GitHub cloning, VS Code, Python environments, dependency profiles, local env
 
 For the local Flask server, configured researcher login, route permissions, upload checks, and request/response behavior, see the [backend development guide](backend-development.md).
 
+For the prepared production-serving, domain, DNS, TLS, storage, monitoring, and release-gate plan, see [Deployment and Hosting](deployment-hosting.md).
+
 For the local analyzer’s page inventory, design tokens, responsive rules, component states, Figma organization outline, and developer handoff, see the [UI design system and developer handoff](ui-design-specification.md). The [UI/UX review](ui-ux-design.md) records the checklist review, current flow, implementation refinements, and outstanding usability validation.
 
 The [UX validation report](ux-validation-report.md) records code-level checks, Flask route smoke results, selected contrast measurements, findings, and user/device/model validation that remains outstanding.

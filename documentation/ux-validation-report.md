@@ -26,7 +26,7 @@ No live browser viewport, screen-reader session, Lighthouse/WAVE scan, or real m
 
 ## 3. Results summary
 
-- Current automated suite: **25 passed** (see the Testing and QA report for the exact command and category breakdown). Pytest cache was disabled for this run.
+- Current automated suite: **26 passed** (see the Testing and QA report for the exact command and category breakdown). Pytest cache was disabled for this run.
 - Frontend source checks: inline JavaScript syntax **passed** and automated UI contract tests check duplicate IDs, accessible upload controls, page landmarks, and same-origin API paths.
 - Route checks: `GET /` returned `200`; a stubbed missing-checkpoint state returned `ready: false`; missing/unsupported/oversized/invalid uploads returned `400`/`415`/`413`/`422`; stubbed inference returned `200` with five probabilities, and temporary uploads were removed on success and invalid-image errors.
 - Focus indicator: initial teal `#39B6AA` against white measured **2.49:1**. It was replaced by a dark `#10263F` outline plus white outer ring. Selected post-change pairs measured **15.32:1** (dark/white), **15.32:1** (white/navy), and **4.92:1** (white/brand teal).

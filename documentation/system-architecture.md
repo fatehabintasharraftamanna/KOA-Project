@@ -146,9 +146,9 @@ flowchart TD
 
 ### 4.3 Backend boundaries and deployment notes
 
-The current app is a local research demo with one `.env`-configured researcher account. It has no user database, account management, queue, background worker, or multi-process model service. The Flask server runs with the development server and binds to loopback. This is appropriate for local exploration only.
+The current app is a local research demo with one `.env`-configured researcher account. It has no user database, account management, queue, background worker, or multi-process model service. Local startup uses Flask's development server and binds to loopback. A separate Waitress/Caddy deployment path is prepared in the [deployment and hosting plan](deployment-hosting.md), but it is not configured on a host and does not remove the runtime, CSRF, privacy, and operations gates listed there.
 
-Before exposing the service on a network, the design needs production serving, HTTPS with secure cookies, a deployment-grade rate limiter, structured logging that avoids image content, and an explicit retention policy. The current app already has local session authentication, route permission checks, a request size cap, image validation, and a process-local login throttle. Those local controls do not make it a hosted service.
+Before exposing the service on a network, the prepared production serving and HTTPS settings need to be configured, alongside a deployment-grade rate limiter, CSRF/Origin protection, structured logging that avoids image content, and an explicit retention policy. The current app already has local session authentication, route permission checks, a request size cap, image validation, and a process-local login throttle. Those local controls do not make it a hosted service.
 
 ## 5. Database and storage architecture
 

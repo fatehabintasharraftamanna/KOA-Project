@@ -9,7 +9,7 @@
 | Unit | Research metrics, ordinal/task mapping, image scanning/preprocessing, class weighting, database input and record validation. | `tests/test_core.py`, `backend/test_database.py` |
 | Integration | Database migrations and idempotence; ownership and cascading deletion; Flask routes backed by temporary SQLite; inference adapter replaced with a deterministic stub. | `backend/test_database.py`, `backend/test_server.py` |
 | System | Local auth configuration, sign-in and permission gates, readiness state, batch processing, history display data, and deletion behavior. | Flask test-client scenarios in `backend/test_server.py` |
-| API | Request validation and response contracts for auth, status, batch, prediction, history, rate limit, and oversized upload cases. | Ten Flask route tests in `backend/test_server.py` |
+| API | Request validation and response contracts for auth, status, batch, prediction, history, rate limit, secure-cookie configuration, and oversized upload cases. | Eleven Flask route tests in `backend/test_server.py` |
 | UI | Duplicate ID detection, accessible file chooser/drop target, sign-in/status/history landmarks, same-origin route contract, and responsive breakpoint/reduced-motion source rules. Inline JavaScript syntax is checked separately with Node. | Four static contract tests in `tests/test_ui_contract.py`; `node --check` |
 | End-to-end | Login, create a batch, submit a stubbed prediction, persist it to SQLite, finalize the batch, read summary/history, and delete the batch. | `test_analysis_batch_history_and_delete` |
 
@@ -19,7 +19,7 @@ Environment: Python 3.13.5; Node.js 24.15.0; local virtual environment with pyte
 
 ```text
 python -m pytest -q -p no:cacheprovider
-25 passed in 17.00s
+26 passed in 22.61s
 
 node --check <extracted app/static/index.html inline script>
 passed (exit 0)

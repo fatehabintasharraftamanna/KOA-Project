@@ -1,0 +1,6 @@
+# Replace research.example.org with the approved domain before deployment.
+# Point the domain's A/AAAA records at the host and keep ports 80/443 open to Caddy.
+research.example.org {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080
+}

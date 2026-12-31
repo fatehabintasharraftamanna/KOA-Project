@@ -24,7 +24,7 @@ The project supports academic study of five ordered KL grades, reproducible comp
 | In scope | Outside the current scope |
 | --- | --- |
 | Dataset integrity and preprocessing workflows; CNN and Transformer training; ordinal and standard objectives; evaluation, statistical comparisons, XAI, and conditional ROI analysis. | Diagnosis, treatment or triage advice; claims of clinical validation; distribution of source X-ray data or checkpoints; hosted multi-user clinical service. |
-| Optional local Flask inference with a compatible, authorized checkpoint, including KL probabilities and Grad-CAM display. | Patient-record integration, authentication, or a production clinical deployment. |
+| Optional local Flask inference with a compatible, authorized checkpoint, including KL probabilities and Grad-CAM display. | External patient-record integration, public registration, or a production clinical deployment. |
 | Public indexing of supplied thesis, manuscript, and reviewer-response documents. | Inferring a submission chronology from filenames alone. |
 
 See the [requirements analysis](documentation/requirements-analysis.md) for the full feature inventory, current requirements, candidate additions, assumptions, and acceptance criteria.
@@ -199,6 +199,8 @@ Dependency lists are maintained in [`requirements.txt`](requirements.txt), [`req
 ## Development environment setup
 
 The [Development Environment Setup guide](documentation/development-environment-setup.md) covers GitHub cloning and branches, VS Code interpreter/debug profiles, Python virtual environments, app/research/dev dependencies, `.env` account/model/database configuration, migrations, tests, and project structure. `.env.example` is the tracked template; the real `.env`, database file, datasets, checkpoints, and generated results are ignored by Git.
+
+The [Deployment and Hosting Plan](documentation/deployment-hosting.md) prepares an institution-hosted Waitress/Caddy path, domain/DNS, secure-cookie configuration, TLS, storage, monitoring, and release gates. No domain or hosted service is configured; public deployment remains gated on runtime and security review.
 
 ### Technology stack selection
 

@@ -24,7 +24,7 @@ The backend and database implementation are separated into `backend/` and `datab
 
 Set `KOA_APP_USERNAME`, `KOA_APP_PASSWORD_HASH`, and `KOA_SESSION_SECRET` in the local `.env`. Generate a password hash and session secret with the commands in the [development environment setup guide](development-environment-setup.md). `.env` is ignored by Git. The application does not include public registration or a default password.
 
-Flask issues a signed, HTTP-only, `SameSite=Lax` cookie with an eight-hour lifetime. Session contents contain the configured username and role, not the password. Because the service runs on loopback HTTP, the cookie's `Secure` flag is off; use HTTPS and secure-cookie settings before any separately reviewed hosted deployment.
+Flask issues a signed, HTTP-only, `SameSite=Lax` cookie with an eight-hour lifetime. Session contents contain the configured username and role, not the password. `KOA_COOKIE_SECURE` is false by default for loopback HTTP development; set it to `true` behind a trusted HTTPS reverse proxy. See the [deployment and hosting plan](deployment-hosting.md).
 
 The current role map is intentionally small: `researcher` has the `analyze` permission. `GET /status` and `POST /predict` require this permission. Missing authentication returns `401`, an authenticated role without permission returns `403`, and missing auth configuration returns `503`. There is no separate administrator role.
 

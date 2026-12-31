@@ -24,7 +24,7 @@ The existing suite passed after adding response hardening. The service is design
 
 ## Performance and responsiveness checks
 
-- The complete automated suite passed: **25 passed in 17.00 seconds**. This is a regression-suite duration, not an application latency benchmark; password-hash and test setup work contribute to it.
+- The complete automated suite passed: **26 passed in 22.61 seconds**. This is a regression-suite duration, not an application latency benchmark; password-hash and test setup work contribute to it.
 - Pillow 13.0.0 successfully wrote and verified a 224 × 224 PNG. OpenCV 5.1.0 resized a 32 × 32 image to 224 × 224.
 - The UI source contains responsive rules at 850 px, 650 px, and 390 px, plus reduced-motion handling. No live browser viewport or device rendering was tested, so overlap and horizontal overflow remain unverified.
 - The model adapter uses CPU inference and Grad-CAM. Its real cold-start, warm-request time, and memory use were not measured.
