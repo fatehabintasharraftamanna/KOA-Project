@@ -1,4 +1,4 @@
-<p align="center">
+﻿<p align="center">
   <img src="assets/project-banner.svg" alt="Knee Osteoarthritis Grading: explainable deep learning research project" width="100%">
 </p>
 
@@ -14,6 +14,34 @@
 This project contains Python code for experimenting with five-class Kellgren–Lawrence (KL0–KL4) grading of knee radiographs. It includes a PyTorch training and evaluation pipeline, explainable-AI utilities, and an optional Flask application for local inference.
 
 The source dataset, trained model weights, image-level outputs, and generated research results are not included in this public snapshot. The thesis and manuscript files supplied for public access are indexed in the [academic documentation](documentation/README.md). Dataset setup notes are in the [Kaggle guide](kaggle/KAGGLE_STEPS.md).
+
+### Purpose and intended users
+
+The project supports academic study of five ordered KL grades, reproducible comparison of image models and learning objectives, and research inspection of model explanations. Its intended users are researchers and students running authorized experiments, supervisors and reviewers inspecting methods and submitted documents, and developers demonstrating the local prototype. Patients and clinicians are not intended to use its predictions for care.
+
+### Scope at a glance
+
+| In scope | Outside the current scope |
+| --- | --- |
+| Dataset integrity and preprocessing workflows; CNN and Transformer training; ordinal and standard objectives; evaluation, statistical comparisons, XAI, and conditional ROI analysis. | Diagnosis, treatment or triage advice; claims of clinical validation; distribution of source X-ray data or checkpoints; hosted multi-user clinical service. |
+| Optional local Flask inference with a compatible, authorized checkpoint, including KL probabilities and Grad-CAM display. | Patient-record integration, authentication, or a production clinical deployment. |
+| Public indexing of supplied thesis, manuscript, and reviewer-response documents. | Inferring a submission chronology from filenames alone. |
+
+See the [requirements analysis](documentation/requirements-analysis.md) for the full feature inventory, current requirements, candidate additions, assumptions, and acceptance criteria.
+
+### Project plan snapshot
+
+The planning document describes integration and completion of the existing research codebase, not a greenfield build. Its proposed schedule begins after scope and data-access approval. Dates and effort are planning estimates, not commitments.
+
+| Planning area | Current planning basis |
+| --- | --- |
+| Schedule | 16 working weeks: governance and data baseline (weeks 1–4), experiments (5–8), evaluation and explanations (9–12), app QA (13–14), reporting and release (15–16). |
+| Gates | M0 governance; M1 data baseline; M2 reproducible baseline; M3 experiment comparison; M4 generalization and explanations; M5 local app verification; M6 research package. |
+| Team | Supervisor/sponsor, research lead, ML/data engineer, data steward, domain reviewer, app/QA engineer, and research editor/reproducibility reviewer. Roles may overlap. |
+| Effort | Approximately 82–141 person-days if roles are staffed separately. This excludes journal review and major new data collection. |
+| Technology budget | USD 0 baseline assuming existing equipment and enough no-cost compute quota. A planning example for 100–300 paid T4 GPU-hours is USD 35–105 for GPU attachment only; machine, storage, network, region, and tax costs are extra. |
+
+The timeline, milestones, risk register, technology plan, and budget assumptions are detailed in the [project plan](documentation/requirements-analysis.md#16-overall-project-plan).
 
 ## Project capabilities
 
@@ -171,7 +199,10 @@ The XAI code includes Grad-CAM, Grad-CAM++, Score-CAM, and LIME workflows. Optio
 ├── app/                     Flask server, inference adapter, static UI
 ├── assets/                  Original README project banner
 ├── datasets/                Local dataset location; source images are not included
-├── documentation/           Project planning, architecture, thesis, and manuscript files
+├── documentation/           Planning, architecture, thesis, and manuscript files
+│   ├── README.md             Index of supplied academic documents
+│   ├── requirements-analysis.md
+│   ├── system-architecture.md
 │   ├── thesis/
 │   ├── research-papers/
 │   ├── course-syllabus/
@@ -275,6 +306,8 @@ Future work could include independent multi-site validation, calibration and sub
 ## Academic Documentation
 
 See the [project documentation index](documentation/README.md) for the supplied thesis, manuscript, and reviewer-response files, plus links to planning documents. The [requirements analysis and project plan](documentation/requirements-analysis.md) records the project purpose, scope, features, schedule, team roles, risks, and technology budget. The [system architecture design](documentation/system-architecture.md) explains the frontend, backend, storage, API, and research pipeline.
+
+The four architecture diagrams in this README show the current frontend, backend, storage, and API flows separately. The detailed architecture document includes component responsibilities, data flows, current limitations, security considerations, and future options. The current app has no database and keeps prediction history only in browser memory for the active session.
 
 ## Academic and medical-use disclaimer
 
