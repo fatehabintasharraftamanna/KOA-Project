@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="420" viewBox="0 0 1600 420" role="img" aria-labelledby="title description">
+  <title id="title">Knee Osteoarthritis Grading with Explainable Deep Learning</title>
+  <desc id="description">Original navy and teal project banner for research on five-class knee radiograph grading and explainable AI.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1b31"/>
+      <stop offset="1" stop-color="#173451"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0f8f87"/>
+      <stop offset="1" stop-color="#58c5b7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="420" rx="28" fill="url(#background)"/>
+  <path d="M0 356 C280 300 510 430 820 360 S1320 285 1600 340 V420 H0Z" fill="#102640" opacity=".8"/>
+  <rect x="76" y="74" width="8" height="272" rx="4" fill="url(#accent)"/>
+  <text x="116" y="116" fill="#72d3c5" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="4">RESEARCH PROJECT · KNEE RADIOGRAPHY</text>
+  <text x="112" y="206" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="62" font-weight="700">Knee Osteoarthritis</text>
+  <text x="114" y="272" fill="#dbe7f0" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="400">Grading with Explainable Deep Learning</text>
+  <rect x="116" y="308" width="154" height="42" rx="21" fill="#0f8f87"/>
+  <text x="193" y="336" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="1">KL 0–4</text>
+  <text x="292" y="336" fill="#c2d1df" font-family="Segoe UI, Arial, sans-serif" font-size="18" letter-spacing="1">CNNs · SWIN-T · XAI</text>
+  <g transform="translate(1214 76)" fill="none" stroke="#64c8bb" stroke-width="3">
+    <circle cx="142" cy="134" r="96" opacity=".22"/>
+    <circle cx="142" cy="134" r="68" opacity=".32"/>
+    <path d="M43 213 L92 176 L140 190 L191 118 L238 83" opacity=".8"/>
+    <path d="M43 213 L238 213" stroke="#dbe7f0" opacity=".2"/>
+    <path d="M43 164 L238 164" stroke="#dbe7f0" opacity=".2"/>
+    <path d="M43 115 L238 115" stroke="#dbe7f0" opacity=".2"/>
+    <path d="M43 66 L238 66" stroke="#dbe7f0" opacity=".2"/>
+    <circle cx="43" cy="213" r="7" fill="#0f8f87" stroke="#ffffff"/>
+    <circle cx="92" cy="176" r="7" fill="#0f8f87" stroke="#ffffff"/>
+    <circle cx="140" cy="190" r="7" fill="#0f8f87" stroke="#ffffff"/>
+    <circle cx="191" cy="118" r="7" fill="#0f8f87" stroke="#ffffff"/>
+    <circle cx="238" cy="83" r="7" fill="#0f8f87" stroke="#ffffff"/>
+  </g>
+  <text x="1356" y="340" text-anchor="middle" fill="#a9bdcd" font-family="Segoe UI, Arial, sans-serif" font-size="16" letter-spacing="2">RESEARCH · NOT DIAGNOSIS</text>
+</svg>

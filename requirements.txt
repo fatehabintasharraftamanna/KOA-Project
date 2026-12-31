@@ -1,0 +1,13 @@
+torch
+torchvision
+timm
+numpy
+pandas
+scipy
+scikit-learn
+scikit-image
+matplotlib
+tabulate
+opencv-python-headless
+grad-cam
+lime

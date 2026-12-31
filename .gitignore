@@ -1,7 +1,43 @@
 
+# Python environments and generated caches
 .venv/
+venv/
 __pycache__/
-*.pyc
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .ipynb_checkpoints/
 .DS_Store
-KOA_Full_Project/app/weights/best.pt .venv/
+
+# Local datasets and model checkpoint
+data/
+datasets/*
+!datasets/README.md
+/app/weights/best.pt
+/KOA_Full_Project/app/weights/best.pt
+
+# Research outputs pending privacy and redistribution review
+/results/
+/site/results.html
+/KOA_Full_Project/results/
+/KOA_Full_Project/site/results.html
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Local academic documents without confirmed redistribution rights
+docs/
+documentation/thesis/*
+!documentation/thesis/.gitkeep
+documentation/research-papers/*
+!documentation/research-papers/.gitkeep
+documentation/course-syllabus/*
+!documentation/course-syllabus/.gitkeep
+documentation/references/*
+!documentation/references/.gitkeep
+documentation/supplementary-materials/*
+!documentation/supplementary-materials/.gitkeep

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10263f">
+  <title>Knee OA Analyzer | Research tool</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14283d;
+      --muted: #53677a;
+      --brand: #087e78;
+      --brand-dark: #06645f;
+      --navy: #10263f;
+      --pale: #f2f7f8;
+      --line: #d8e3e7;
+      --warning: #75440a;
+      --warning-bg: #fff7e7;
+      --success-bg: #eaf7f2;
+      --radius: 16px;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    a { color: var(--brand-dark); }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .topbar { position: sticky; inset-block-start: 0; z-index: 10; background: var(--navy); color: #fff; box-shadow: 0 4px 16px #10263f1a; }
+    .topbar-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { color: white; text-decoration: none; display: flex; align-items: center; gap: 11px; font-weight: 720; letter-spacing: -.02em; }
+    .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: white; background: var(--brand); font-size: 14px; }
+    nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; }
+    nav a { color: #d8e2ed; text-decoration: none; padding: 10px 12px; border-radius: 9px; white-space: nowrap; font-size: 14px; }
+    nav a:hover, nav a:focus-visible, nav a.on { color: #fff; background: #ffffff18; }
+    main { min-height: 65vh; }
+    section { padding: 68px 0; scroll-margin-top: 88px; }
+    .hero { padding: 76px 0 64px; background: radial-gradient(ellipse at 84% 20%, #d8f1ed 0, transparent 36%), linear-gradient(135deg,#f4f8fa,#edf5f5); }
+    .hero-grid { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(270px,.7fr); align-items: center; gap: 52px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--brand-dark); font-size: 13px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 20px; height: 2px; background: currentColor; }
+    h1,h2,h3,p { margin-top: 0; }
+    h1 { max-width: 760px; margin-bottom: 18px; font-size: clamp(36px,5.5vw,60px); line-height: 1.08; letter-spacing: -.045em; }
+    h2 { margin-bottom: 10px; font-size: clamp(27px,3.5vw,36px); line-height: 1.2; letter-spacing: -.03em; }
+    h3 { margin-bottom: 7px; font-size: 17px; line-height: 1.35; }
+    p { color: var(--muted); max-width: 72ch; margin-bottom: 16px; }
+    .hero-copy { max-width: 650px; font-size: 18px; }
+    .button { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 10px 18px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; transition: background .15s ease, transform .15s ease, border-color .15s ease; }
+    .button:hover:not(:disabled) { transform: translateY(-1px); border-color: #9db7bd; }
+    .button-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .button-primary:hover:not(:disabled) { background: var(--brand-dark); border-color: var(--brand-dark); }
+    .button:disabled { opacity: .48; cursor: not-allowed; }
+    :focus-visible { outline: 3px solid #39b6aa; outline-offset: 3px; }
+    .hero-card,.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 28px #18364d0a; }
+    .hero-card { padding: 25px; }
+    .hero-card .label { display: block; margin-bottom: 12px; color: var(--brand-dark); font-size: 13px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    .hero-card p { margin: 0; font-size: 15px; }
+    .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 25px; }
+    .step { color: var(--muted); font-size: 13px; }
+    .step b { display: grid; place-items: center; width: 27px; height: 27px; margin-bottom: 7px; border-radius: 50%; background: #e4f3f1; color: var(--brand-dark); font-size: 13px; }
+    .section-head { margin-bottom: 26px; }
+    .section-head p { margin-bottom: 0; }
+    .upload-section { background: #fff; }
+    .upload-layout { display: grid; grid-template-columns: minmax(0,1fr) 290px; gap: 24px; align-items: start; }
+    .upload-main { min-width: 0; }
+    .drop { display: grid; place-items: center; min-height: 220px; padding: 28px; border: 2px dashed #a9c2c7; border-radius: var(--radius); background: var(--pale); text-align: center; cursor: pointer; transition: border-color .15s,background .15s,transform .15s; }
+    .drop:hover,.drop.over { border-color: var(--brand); background: #eaf7f5; }
+    .drop:focus-visible { outline: 3px solid #39b6aa; outline-offset: 3px; }
+    .upload-icon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 15px; background: #dff1ee; color: var(--brand-dark); font-size: 25px; }
+    .drop strong { display: block; margin-bottom: 2px; font-size: 17px; }
+    .drop span { color: var(--muted); font-size: 14px; }
+    .file-help { margin: 11px 0 0; font-size: 13px; }
+    .upload-aside { padding: 20px; background: var(--pale); border: 1px solid var(--line); border-radius: var(--radius); }
+    .upload-aside h3 { margin-bottom: 12px; }
+    .check-list { list-style: none; padding: 0; margin: 0; }
+    .check-list li { display: flex; gap: 9px; margin: 9px 0; color: var(--muted); font-size: 14px; }
+    .check-list li::before { content: "✓"; color: var(--brand-dark); font-weight: 800; }
+    .status { min-height: 25px; margin: 14px 0 8px; color: var(--muted); font-size: 14px; }
+    .status:empty { min-height: 0; margin: 0; }
+    .status.error { color: #9b2c20; }
+    .status.success { color: var(--brand-dark); }
+    .model-warning { margin: 0 0 17px; padding: 13px 15px; border: 1px solid #efd8a6; border-radius: 10px; background: var(--warning-bg); color: var(--warning); font-size: 14px; }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fill,minmax(145px,1fr)); gap: 12px; margin-top: 17px; }
+    .thumb { position: relative; min-width: 0; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .thumb img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 7px; background: var(--pale); }
+    .thumb figcaption { overflow: hidden; padding: 7px 3px 2px; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .remove { position: absolute; top: 13px; right: 13px; display: grid; place-items: center; width: 31px; height: 31px; padding: 0; border: 0; border-radius: 50%; background: #10263fe8; color: white; font-size: 19px; cursor: pointer; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
+    .results-section { background: var(--pale); }
+    .results-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+    .results-summary p { margin: 0; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th,td { padding: 13px 15px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color: #40566a; background: #f8fafb; font-size: 13px; font-weight: 700; }
+    td { font-size: 14px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .grade-pill { display: inline-flex; padding: 3px 9px; border-radius: 999px; background: #e5f3f1; color: #075f5a; font-weight: 700; white-space: nowrap; }
+    .result-detail { margin-top: 22px; }
+    .detail-card { padding: 22px; }
+    .detail-card > p { margin-bottom: 18px; }
+    .image-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; align-items: start; }
+    .image-panel { min-width: 0; }
+    .image-panel h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+    .image-panel img { display: block; width: 100%; max-width: 460px; border-radius: 10px; background: #e9eef0; }
+    .stack { position: relative; width: 100%; max-width: 460px; }
+    .stack img { width: 100%; }
+    .stack .heat { position: absolute; inset: 0; height: 100%; object-fit: fill; }
+    .range-label { display: block; margin-top: 10px; color: var(--muted); font-size: 13px; }
+    input[type=range] { width: min(260px,100%); vertical-align: middle; accent-color: var(--brand); }
+    .probabilities { margin-top: 20px; }
+    .prob-row { display: grid; grid-template-columns: 125px minmax(80px,1fr) 52px; align-items: center; gap: 10px; margin: 8px 0; color: var(--muted); font-size: 13px; }
+    .bar { height: 9px; overflow: hidden; border-radius: 8px; background: #e1e9eb; }
+    .bar i { display: block; height: 100%; border-radius: inherit; background: var(--brand); }
+    .prob-value { text-align: right; font-variant-numeric: tabular-nums; }
+    .method-section { background: white; }
+    .method-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 13px; }
+    .method-card { padding: 18px; }
+    .method-number { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 14px; border-radius: 10px; background: #e5f3f1; color: var(--brand-dark); font-weight: 800; }
+    .method-card p { margin: 0; font-size: 14px; }
+    .project-section { padding-top: 10px; }
+    .project-note { display: flex; gap: 15px; align-items: flex-start; padding: 22px; background: var(--pale); border: 1px solid var(--line); border-radius: var(--radius); }
+    .project-note .symbol { font-size: 22px; }
+    .project-note p { margin: 0; }
+    .disclaimer { padding: 21px; border: 1px solid #efd8a6; border-left: 5px solid #b87616; border-radius: 12px; background: var(--warning-bg); }
+    .disclaimer h2 { font-size: 21px; }
+    .disclaimer p { margin: 0; color: #644e2e; }
+    footer { padding: 24px 0; background: var(--navy); color: #d8e2ed; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px; }
+    footer a { color: white; }
+    [hidden] { display: none !important; }
+    #print { display: none; }
+    @media (max-width: 850px) {
+      .hero-grid { grid-template-columns: minmax(0,1fr) minmax(240px,.8fr); gap: 26px; }
+      .upload-layout { grid-template-columns: minmax(0,1fr) 245px; }
+      .method-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: min(100% - 30px, 540px); }
+      .topbar-inner { display: block; padding-top: 10px; }
+      .brand { padding: 3px 0 6px; }
+      nav { margin-inline: -4px; }
+      nav a { padding: 8px 10px; font-size: 13px; }
+      section { padding: 48px 0; }
+      .hero { padding: 52px 0 44px; }
+      .hero-grid,.upload-layout { grid-template-columns: 1fr; gap: 20px; }
+      .hero-card { padding: 20px; }
+      .upload-aside { order: 2; }
+      .drop { min-height: 190px; }
+      .method-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .image-grid { grid-template-columns: 1fr; }
+      th,td { padding: 11px 12px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 390px) {
+      .method-grid { grid-template-columns: 1fr; }
+      .prob-row { grid-template-columns: 100px minmax(55px,1fr) 45px; gap: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *,*::before,*::after { transition-duration: .01ms !important; } }
+    @media print {
+      .topbar,footer,main { display: none !important; }
+      #print { display: block; color: #14283d; font: 12px/1.4 Arial,sans-serif; }
+      #print article { break-after: page; padding: 15px; }
+      #print h2 { font-size: 20px; }
+      #print img { width: 45%; max-width: 360px; margin-right: 3%; }
+      #print .stack .heat { display: none; }
+      #print .prob-row { margin: 4px 0; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">KOA</span><span>Knee OA Analyzer</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#upload">Analyze</a>
+        <a href="#results" id="navres" hidden>Results</a>
+        <a href="#method">How it works</a>
+        <a href="#project">Project</a>
+        <a href="#disc">Disclaimer</a>
+      </nav>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Research interface</span>
+          <h1>Knee X-ray grading, made easier to explore</h1>
+          <p class="hero-copy">Review model predictions for Kellgren–Lawrence grades and see which image regions influenced each result.</p>
+          <a class="button button-primary" href="#upload">Start an analysis <span aria-hidden="true">→</span></a>
+        </div>
+        <aside class="hero-card" aria-label="Analysis steps">
+          <span class="label">A simple workflow</span>
+          <h3>From image to explanation</h3>
+          <p>Choose knee X-rays, run the local model, then inspect probabilities and the Grad-CAM view.</p>
+          <div class="steps"><div class="step"><b>1</b>Upload</div><div class="step"><b>2</b>Analyze</div><div class="step"><b>3</b>Review</div></div>
+        </aside>
+      </div>
+    </section>
+    <section class="upload-section" id="upload">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">Image analysis</span><h2>Upload knee X-rays</h2><p>Add up to 10 front-view images. Choose files or drag them into the upload area.</p></div>
+        <p class="model-warning" id="nomodel" role="status" hidden></p>
+        <div class="upload-layout">
+          <div class="upload-main">
+            <div id="drop" class="drop" role="button" tabindex="0" aria-label="Choose JPG or PNG knee X-ray images">
+              <div><span class="upload-icon" aria-hidden="true">↑</span><strong>Drop images here or browse files</strong><span>JPG or PNG · up to 10 images</span></div>
+            </div>
+            <input id="file" type="file" accept="image/png,image/jpeg" multiple hidden>
+            <p id="msg" class="status" role="status" aria-live="polite"></p>
+            <div class="thumbs" id="thumbs" aria-label="Selected images"></div>
+            <div class="actions"><button id="clear" class="button" disabled>Clear images</button><button id="go" class="button button-primary" disabled>Analyze images</button></div>
+          </div>
+          <aside class="upload-aside">
+            <h3>Before you begin</h3>
+            <ul class="check-list"><li>Use a clear front-view knee X-ray</li><li>Upload JPG or PNG files</li><li>Up to 10 images per session</li></ul>
+            <p style="margin:14px 0 0;font-size:13px">This local research app needs a compatible model checkpoint to produce predictions.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+    <section id="results" class="results-section" hidden>
+      <div class="wrap">
+        <div class="results-summary"><div><span class="eyebrow">Analysis output</span><h2>Prediction results</h2><p>Choose an image to inspect its explanation and class probabilities.</p></div><button id="pdf" class="button">Save report as PDF</button></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Image</th><th scope="col">Predicted grade</th><th scope="col">Confidence</th><th scope="col">Details</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div id="detail" class="result-detail"></div>
+      </div>
+    </section>
+    <section id="method" class="method-section">
+      <div class="wrap"><div class="section-head"><span class="eyebrow">Behind the result</span><h2>How the analysis works</h2><p>Each step describes the research prototype's current inference workflow.</p></div>
+        <div class="method-grid">
+          <article class="card method-card"><span class="method-number">1</span><h3>Image input</h3><p>The knee radiograph is read in greyscale. Inverted images are detected and corrected.</p></article>
+          <article class="card method-card"><span class="method-number">2</span><h3>Preprocessing</h3><p>The project preprocessing and ImageNet normalization are applied.</p></article>
+          <article class="card method-card"><span class="method-number">3</span><h3>Model</h3><p>ConvNeXt-Tiny trained with soft ordinal labels.</p></article>
+          <article class="card method-card"><span class="method-number">4</span><h3>KL grading</h3><p>The model estimates probabilities for grades KL0 through KL4.</p></article>
+          <article class="card method-card"><span class="method-number">5</span><h3>Explanation</h3><p>Grad-CAM highlights image regions that influenced the prediction.</p></article>
+        </div>
+      </div>
+    </section>
+    <section id="project" class="project-section">
+      <div class="wrap"><div class="section-head"><span class="eyebrow">About this tool</span><h2>Project information</h2></div><div class="project-note"><span class="symbol" aria-hidden="true">ⓘ</span><p>Contributor and supervisor details are withheld pending publication consent. This interface is part of an academic research prototype.</p></div></div>
+    </section>
+    <section id="disc">
+      <div class="wrap"><div class="disclaimer"><h2>Research use only</h2><p>This is an academic prototype. Its output is not a medical diagnosis and must not guide treatment or clinical decisions. Consult a qualified doctor about any knee problem.</p></div></div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><span>City University, Dhaka · Academic research prototype</span><a href="#top">Back to top ↑</a></div></footer>
+  <div id="print"></div>
+  <script>
+    const $=s=>document.querySelector(s),names=['KL0 Normal','KL1 Doubtful','KL2 Mild','KL3 Moderate','KL4 Severe'],pct=v=>(v*100).toFixed(1)+'%';
+    const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+    let files=[],done=[],busy=false;
+    function draw(){
+      $('#thumbs').replaceChildren(...files.map((f,i)=>el('figure',{className:'thumb'},el('img',{src:f.url,alt:'Preview of '+f.file.name}),el('button',{className:'remove',textContent:'×',ariaLabel:'Remove '+f.file.name,disabled:busy,onclick:()=>{URL.revokeObjectURL(f.url);files.splice(i,1);reset();draw()}}),el('figcaption',{textContent:f.file.name}))));
+      $('#go').disabled=busy||!files.length;$('#clear').disabled=busy||!files.length;
+      $('#go').textContent=busy?'Analyzing…':`Analyze ${files.length} image${files.length===1?'':'s'}`;
+    }
+    function reset(){done=[];$('#results').hidden=$('#navres').hidden=true;$('#print').replaceChildren()}
+    function add(list){
+      if(busy)return;
+      const incoming=[...list],ok=incoming.filter(f=>/^image\/(png|jpeg)$/.test(f.type)),take=ok.slice(0,Math.max(0,10-files.length));
+      const invalid=incoming.length-ok.length,tooMany=ok.length>take.length;
+      $('#msg').className='status'+(invalid||tooMany?' error':'');
+      $('#msg').textContent=invalid||tooMany?`${invalid?invalid+' unsupported file(s) skipped. ':''}${tooMany?'Only 10 images can be selected.':''}`:'';
+      if(take.length){files.push(...take.map(file=>({file,url:URL.createObjectURL(file)})));reset();draw()}
+    }
+    $('#drop').onclick=()=>$('#file').click();
+    $('#drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+    $('#file').onchange=e=>{add(e.target.files);e.target.value=''};
+    ['dragover','dragleave','drop'].forEach(n=>$('#drop').addEventListener(n,e=>{e.preventDefault();$('#drop').classList.toggle('over',n==='dragover');if(n==='drop')add(e.dataTransfer.files)}));
+    window.ondragover=window.ondrop=e=>e.preventDefault();
+    $('#clear').onclick=()=>{files.forEach(f=>URL.revokeObjectURL(f.url));files=[];$('#msg').textContent='';reset();draw()};
+    function report(d,slider){
+      const src=k=>'data:image/png;base64,'+d[k],heat=el('img',{className:'heat',src:src('heatmap'),alt:'Grad-CAM heatmap overlay'});heat.style.opacity=.45;
+      const range=el('input',{type:'range',min:0,max:100,value:45,ariaLabel:'Heatmap opacity',oninput:e=>heat.style.opacity=e.target.value/100});
+      const right=slider?el('div',{className:'image-panel'},el('h4',{textContent:'Heatmap overlay'}),el('div',{className:'stack'},el('img',{src:src('original'),alt:'Original processed knee X-ray'}),heat),el('label',{className:'range-label'},'Heatmap opacity ',range)):el('img',{src:src('heatmap'),alt:'Grad-CAM heatmap'});
+      const images=el('div',{className:'image-grid'},el('div',{className:'image-panel'},el('h4',{textContent:'Processed X-ray'}),el('img',{src:src('original'),alt:'Original processed knee X-ray'})),right);
+      const probs=el('div',{className:'probabilities','aria-label':'Class probabilities'},...d.probs.map((p,i)=>{const b=el('i');b.style.width=pct(p);return el('div',{className:'prob-row'},el('span',{textContent:names[i]}),el('div',{className:'bar'},b),el('span',{className:'prob-value',textContent:pct(p)}))}));
+      return el('article',{className:'card detail-card'},el('h3',{textContent:`${d.name} · ${names[d.grade]}`}),el('p',{textContent:`Probability of KL2 or higher: ${pct(d.oa_probability)}${d.inverted?'. The image was inverted and has been corrected.':''}`}),images,probs);
+    }
+    const show=d=>$('#detail').replaceChildren(report(d,true));
+    $('#go').onclick=async()=>{
+      busy=true;reset();draw();const errors=[];
+      for(const [i,f] of files.entries()){
+        $('#msg').className='status';$('#msg').textContent=`Analyzing image ${i+1} of ${files.length}…`;
+        try{const body=new FormData();body.append('image',f.file);const r=await fetch('/predict',{method:'POST',body}),j=await r.json();if(!r.ok)throw Error(j.error);done.push({...j,name:f.file.name})}
+        catch(e){errors.push(`${f.file.name}: ${e instanceof TypeError?'Cannot reach the server. Check that server.py is running.':e.message}`)}
+      }
+      busy=false;draw();$('#msg').className='status'+(errors.length?' error':done.length?' success':'');$('#msg').textContent=errors.join(' · ');
+      if(!done.length)return;
+      $('#rows').replaceChildren(...done.map(d=>el('tr',{},el('td',{textContent:d.name}),el('td',{},el('span',{className:'grade-pill',textContent:names[d.grade]})),el('td',{textContent:pct(d.probs[d.grade])}),el('td',{},el('button',{className:'button',textContent:'View details',onclick:()=>show(d)})))));
+      show(done[0]);$('#results').hidden=$('#navres').hidden=false;$('#results').scrollIntoView({behavior:'smooth',block:'start'});
+    };
+    $('#pdf').onclick=()=>window.print();
+    window.onbeforeprint=()=>$('#print').replaceChildren(el('h2',{textContent:'Knee OA research report · Not a medical diagnosis'}),...done.map(d=>report(d,false)));
+    function spy(){const s=[...document.querySelectorAll('section[id]')].filter(x=>!x.hidden&&x.getBoundingClientRect().top<150);let id=s.length?s.at(-1).id:'';if(innerHeight+scrollY>=document.body.scrollHeight-4)id='disc';document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id))}
+    addEventListener('scroll',spy,{passive:true});
+    fetch('/status').then(r=>r.json()).then(j=>{if(!j.ready){$('#nomodel').textContent='Model weights are not included. Set KOA_WEIGHTS to an authorized compatible checkpoint to enable predictions.';$('#nomodel').hidden=false}}).catch(()=>{ $('#nomodel').textContent='Cannot reach the local model service. Start app/server.py, then reload this page.';$('#nomodel').hidden=false });
+  </script>
+</body>
+</html>
