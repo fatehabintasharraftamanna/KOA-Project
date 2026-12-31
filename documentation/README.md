@@ -1,8 +1,10 @@
-# Thesis and Manuscript Files
+# Project Documentation Index
 
 This index links to the thesis, manuscript, and reviewer-response Word files supplied for this repository. The original filenames and document contents are preserved so readers can access the submitted and revised versions individually.
 
 For the project purpose, intended users, scope, requirements, schedule, team roles, risk register, and technology budget, see the [requirements analysis and project plan](requirements-analysis.md).
+
+For the current frontend, backend, database/storage, API, and research-pipeline design, see the [system architecture design](system-architecture.md).
 
 The filenames indicate version labels such as `R2`, `Marked`, and `Blinded`. They do not establish a complete chronology, so no additional ordering is inferred here.
 

@@ -60,7 +60,7 @@ The XAI code includes Grad-CAM, Grad-CAM++, Score-CAM, and LIME workflows. Optio
 ├── app/                     Flask server, inference adapter, static UI
 ├── assets/                  Original README project banner
 ├── datasets/                Local dataset location; source images are not included
-├── documentation/           Requirements analysis, thesis, and manuscript index
+├── documentation/           Project planning, architecture, thesis, and manuscript files
 │   ├── thesis/
 │   ├── research-papers/
 │   ├── course-syllabus/
@@ -163,7 +163,7 @@ Future work could include independent multi-site validation, calibration and sub
 
 ## Academic Documentation
 
-See the [academic document index](documentation/README.md) for the supplied thesis, manuscript, and reviewer-response files. The [requirements analysis and project plan](documentation/requirements-analysis.md) records the project purpose, scope, features, schedule, team roles, risks, and technology budget.
+See the [project documentation index](documentation/README.md) for the supplied thesis, manuscript, and reviewer-response files, plus links to planning documents. The [requirements analysis and project plan](documentation/requirements-analysis.md) records the project purpose, scope, features, schedule, team roles, risks, and technology budget. The [system architecture design](documentation/system-architecture.md) explains the frontend, backend, storage, API, and research pipeline.
 
 ## Academic and medical-use disclaimer
 
