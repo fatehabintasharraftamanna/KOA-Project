@@ -18,6 +18,8 @@ flowchart LR
 
 The browser keeps analysis results only in memory. The backend has no database and does not save user accounts, image history, or prediction history. Each upload is written to a temporary file for inference and removed when the request finishes.
 
+The public repository contains the app source and reviewed documentation. Local database files, SQLite journals, database dumps/backups, and designated private storage directories are ignored by Git. No database file currently exists in this project. If persistent history is added later, keep its live database and backups in private storage; publish only reviewed schema/migration source that contains no credentials or records.
+
 ## Authentication and authorization
 
 Set `KOA_APP_USERNAME`, `KOA_APP_PASSWORD_HASH`, and `KOA_SESSION_SECRET` in the local `.env`. Generate a password hash and session secret with the commands in the [development environment setup guide](development-environment-setup.md). `.env` is ignored by Git. The application does not include public registration or a default password.

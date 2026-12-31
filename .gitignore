@@ -29,6 +29,22 @@ datasets/*
 .env.*
 !.env.example
 
+# Local databases, database journals, and private database backups
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.dump
+*.backup
+*.sql.gz
+/instance/
+/database-data/
+/db-backups/
+/private-storage/
+
 # Local academic documents without confirmed redistribution rights
 docs/
 documentation/thesis/*

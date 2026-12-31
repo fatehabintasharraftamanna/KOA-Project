@@ -103,6 +103,8 @@ flowchart TD
 
 The current app has **no database** and does not save prediction history. Current browser results are held in memory. Each uploaded image is temporarily written for inference and then deleted. The separate research workflow reads an authorized dataset and writes runs, checkpoints, metrics, and figures to a local `results/` directory.
 
+The GitHub repository remains public for the application source, documentation, and reviewed public materials. Local database files and database backups are private: `.gitignore` excludes SQLite files, journals, dumps, and designated local data directories. There is no database file in the current project to upload or change visibility for. If persistent history is added later, its database should stay local or use a private managed service; only reviewed schema/migration source and non-sensitive documentation should go in the public repository.
+
 ```mermaid
 flowchart LR
     BrowserMemory[Browser memory<br/>current session results]

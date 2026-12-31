@@ -14,7 +14,7 @@ This repository uses Git/GitHub for version control, VS Code for editing/debuggi
 | Research dependencies | `requirements-research.txt` for training, evaluation, explainability, and statistical workflows. |
 | Full development dependencies | `requirements-dev.txt` includes the full project dependency set and pytest. |
 | Local config | Copy `.env.example` to `.env`; `app/inference.py` loads it with `python-dotenv`. `.env` and checkpoint/data files are ignored by Git. |
-| Dataset and results | Dataset root is passed to research commands with `--data`; outputs go to local `results/`. Neither belongs in ordinary Git commits. |
+| Dataset, results, and database files | Dataset root is passed to research commands with `--data`; outputs go to local `results/`. Local database files, journals, and backups are also ignored. None belongs in ordinary Git commits. |
 
 Python 3.10 reached end-of-life on 2026-10-01. PyTorch’s current Windows installation page lists Python 3.10–3.14 support, but this project recommends 3.11–3.13 for a conservative development range and asks contributors to verify dependency wheels before using 3.14. Python test success alone does not prove PyTorch/model compatibility. [Python 3.10 release status](https://www.python.org/downloads/release/python-31022/) · [PyTorch local install guidance](https://pytorch.org/get-started/locally/).
 
