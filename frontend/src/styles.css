@@ -246,3 +246,43 @@
 :root[data-theme="dark"] .workspace-content select{color:#e5edf8;background:#0b1525;border-color:#34465e}
 :root[data-theme="dark"] .member-order,:root[data-theme="dark"] .eyebrow{color:#7dd3fc}
 :root[data-theme="dark"] .role-pill{color:#bfdbfe;background:#173451}
+
+/* Sky-blue palette is scoped to light mode; dark mode keeps its current colors. */
+:root[data-theme="light"]{color-scheme:light;background:#f3f9ff;color:#102a43}
+:root[data-theme="light"] body{color:#102a43;background:#f3f9ff}
+:root[data-theme="light"] .public-shell{background:radial-gradient(ellipse at 80% 22%,#d8f0ff 0,transparent 38%),#f3f9ff}
+:root[data-theme="light"] .public-nav{background:#f7fbfff0;border-color:#d4e8f6;box-shadow:0 4px 18px #164e6320}
+:root[data-theme="light"] .public-brand b,:root[data-theme="light"] .public-links>a:hover{color:#0284c7}
+:root[data-theme="light"] .brand-symbol,:root[data-theme="light"] .button-primary{background:#0284c7}
+:root[data-theme="light"] .button-primary:hover:not(:disabled){background:#0369a1}
+:root[data-theme="light"] .theme-toggle{border-color:#bae0f3;color:#075985;background:#f0f9ff}
+:root[data-theme="light"] .theme-toggle:hover{border-color:#38bdf8;color:#0369a1;background:#e0f2fe}
+:root[data-theme="light"] .eyebrow,:root[data-theme="light"] .section-link,:root[data-theme="light"] .text-button,:root[data-theme="light"] .link-button{color:#0284c7}
+:root[data-theme="light"] .landing-copy h1 em{color:#0284c7}
+:root[data-theme="light"] .art-ring{border-color:#7dd3fc}
+:root[data-theme="light"] .art-knee{color:#0284c7;background:linear-gradient(145deg,#fff,#d8f0ff);border-color:#e0f2fe}
+:root[data-theme="light"] .art-badge{border-color:#cde7f5}
+:root[data-theme="light"] .feature-card>span,:root[data-theme="light"] .auth-icon,:root[data-theme="light"] .upload-icon,:root[data-theme="light"] .processing-icon,:root[data-theme="light"] .quick-icon,:root[data-theme="light"] .about-emblem{color:#0284c7;background:#e0f2fe}
+:root[data-theme="light"] .public-section,:root[data-theme="light"] .feature-card,:root[data-theme="light"] .methodology-card,:root[data-theme="light"] .institution-card,:root[data-theme="light"] .person-card,:root[data-theme="light"] .surface-card{border-color:#d7eaf6}
+:root[data-theme="light"] .method-number,:root[data-theme="light"] .member-avatar,:root[data-theme="light"] .public-members article>span,:root[data-theme="light"] .large-avatar{color:#0369a1;background:#e0f2fe}
+:root[data-theme="light"] .method-number,:root[data-theme="light"] .grade-chip{color:#0369a1;background:#e0f2fe}
+:root[data-theme="light"] .public-metric-grid article{background:#f0f9ff;border-color:#d7eaf6}
+:root[data-theme="light"] .public-team{background:#f4faff}
+:root[data-theme="light"] .public-advisors article,:root[data-theme="light"] .public-members article{border-color:#d7eaf6}
+:root[data-theme="light"] .public-advisors small,:root[data-theme="light"] .public-members small,:root[data-theme="light"] .member-order{color:#0284c7}
+:root[data-theme="light"] .role-pill{color:#0369a1;background:#e0f2fe}
+:root[data-theme="light"] .sidebar{background:#f8fcff;border-color:#d7eaf6}
+:root[data-theme="light"] .side-link:hover,:root[data-theme="light"] .side-active{color:#0369a1;background:#e0f2fe}
+:root[data-theme="light"] .workspace-topbar{background:#f7fbfff0;border-color:#d7eaf6}
+:root[data-theme="light"] .stat-card,:root[data-theme="light"] .metric-card,:root[data-theme="light"] .upload-card,:root[data-theme="light"] .result-panel{border-color:#d7eaf6}
+:root[data-theme="light"] .stat-card>span,:root[data-theme="light"] .metric-card>span,:root[data-theme="light"] .recent-icon{color:#0284c7;background:#e0f2fe}
+:root[data-theme="light"] .dropzone{border-color:#7dd3fc;background:#f0f9ff}
+:root[data-theme="light"] .dropzone-active{background:#e0f2fe;border-color:#0284c7}
+:root[data-theme="light"] .progress-track{background:#dbeef9}
+:root[data-theme="light"] .probability-card.prob-selected{background:#f0f9ff;border-color:#7dd3fc}
+:root[data-theme="light"] .probability-card.prob-selected i{background:#0284c7}
+:root[data-theme="light"] .confusion-table td.matrix-diagonal{background:#0284c7}
+:root[data-theme="light"] .button-secondary{color:#0369a1;border-color:#bae0f3;background:#f8fcff}
+:root[data-theme="light"] .button-secondary:hover{background:#e0f2fe;border-color:#7dd3fc}
+:root[data-theme="light"] .public-menu-toggle{border-color:#cde7f5;color:#075985;background:#f0f9ff}
+:root[data-theme="light"] .public-links.public-links-open{background:#f8fcff;border-color:#d7eaf6}
