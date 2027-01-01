@@ -20,7 +20,7 @@ The GitHub Pages site is a static showcase for the project, methodology, reporte
 
 This project contains Python code for five-class Kellgren–Lawrence (KL0–KL4) knee-radiograph research, plus a local full-stack inference interface. The research and model layer uses Python/PyTorch; the browser UI uses React and TypeScript; the API uses FastAPI; and account/history data uses SQLAlchemy/Alembic with SQLite for lightweight local development or PostgreSQL for hosted deployments.
 
-The source dataset, trained model weights, image-level outputs, and generated research results are not included in this public snapshot. The thesis and manuscript files supplied for public access are indexed in the [academic documentation](documentation/README.md). Dataset setup notes are in the [Kaggle guide](kaggle/KAGGLE_STEPS.md).
+The compatible inference checkpoint is included at `app/weights/best.pt` through Git LFS. The source dataset, image-level outputs, and generated research results are not included in this public snapshot. Install Git LFS and run `git lfs pull` after cloning to retrieve the checkpoint. The thesis and manuscript files supplied for public access are indexed in the [academic documentation](documentation/README.md). Dataset setup notes are in the [Kaggle guide](kaggle/KAGGLE_STEPS.md).
 
 ### Purpose and intended users
 
@@ -30,7 +30,7 @@ The project supports academic study of five ordered KL grades, reproducible comp
 
 | In scope | Outside the current scope |
 | --- | --- |
-| Dataset integrity and preprocessing workflows; CNN and Transformer training; ordinal and standard objectives; evaluation, statistical comparisons, XAI, and conditional ROI analysis. | Diagnosis, treatment or triage advice; claims of clinical validation; distribution of source X-ray data or checkpoints; hosted multi-user clinical service. |
+| Dataset integrity and preprocessing workflows; CNN and Transformer training; ordinal and standard objectives; evaluation, statistical comparisons, XAI, and conditional ROI analysis. | Diagnosis, treatment or triage advice; claims of clinical validation; distribution of source X-ray data or unreviewed checkpoints; hosted multi-user clinical service. |
 | Local React + TypeScript interface and FastAPI inference service with a compatible, authorized checkpoint, including KL probabilities and Grad-CAM display; separate researcher accounts and account-scoped history. | External patient-record integration or a production clinical deployment. |
 | Public indexing of supplied thesis, manuscript, and reviewer-response documents. | Inferring a submission chronology from filenames alone. |
 
@@ -145,7 +145,7 @@ flowchart LR
     API --> BrowserMemory
     Dataset --> CLI
     CLI --> Results
-    GitHub -. excludes current data, checkpoints, and outputs .-> Dataset
+    GitHub -. excludes source data and generated outputs .-> Dataset
     GitHub -.-> Results
 ```
 
@@ -209,7 +209,7 @@ Python dependencies are maintained in [`requirements.txt`](requirements.txt), [`
 
 ## Development environment setup
 
-The [Development Environment Setup guide](documentation/development-environment-setup.md) covers GitHub cloning and branches, Python and Node setup, Docker Compose PostgreSQL, `.env` account/model/database configuration, migrations, tests, and project structure. `.env.example` is the tracked template; the real `.env`, database volume, datasets, checkpoints, and generated results are excluded from Git.
+The [Development Environment Setup guide](documentation/development-environment-setup.md) covers GitHub cloning and branches, Git LFS, Python and Node setup, Docker Compose PostgreSQL, `.env` account/model/database configuration, migrations, tests, and project structure. `.env.example` is the tracked template; the real `.env`, database volume, source datasets, and generated results are excluded from Git. The selected inference checkpoint is tracked with Git LFS.
 
 The [Deployment and Hosting Plan](documentation/deployment-hosting.md) documents the Docker-based local setup and the separate static GitHub Pages showcase. Full hosted inference remains gated on deployment-grade runtime, privacy, and security review.
 
@@ -317,14 +317,14 @@ py -3.13 -m venv .venv
 
 On macOS/Linux, use `python3.13 -m venv .venv` and `.venv/bin/python -m pip install -r requirements-dev.txt`. For the local app only, install `requirements-app.txt`; the Windows launcher does this automatically. Research-only dependencies are listed in `requirements-research.txt`. See the [installation guide](documentation/development-environment-setup.md) for `.env`, VS Code, GitHub, test, dataset, and PyTorch notes, and the [User Guide](documentation/user-guide.md) for sign-in, image analysis, history, and troubleshooting.
 
-The public snapshot does not contain private backend/database code or a model checkpoint. To run the optional app, clone the two private repositories into this project root (GitHub access is required):
+The public snapshot contains the selected inference checkpoint through Git LFS, but not the private backend/database code or source dataset. Install Git LFS and run `git lfs pull` from the project root if the checkpoint is still a pointer file. To run the optional app, clone the two private repositories into this project root (GitHub access is required):
 
 ```powershell
 git clone https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_backend.git backend
 git clone https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_database.git database
 ```
 
-Obtain a compatible checkpoint only from an authorized source and configure it locally using `KOA_WEIGHTS` (see below).
+The checkpoint is configured at `app/weights/best.pt` by default. Set `KOA_WEIGHTS` only when you need to use another authorized compatible checkpoint (see below).
 
 ### Run the local full-stack app
 
@@ -343,7 +343,7 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and create a researcher acco
 
 For a user-facing walkthrough of upload, result interpretation, local history, sign-out, and common setup messages, see the [User Guide](documentation/user-guide.md). Developers can use the [API Integration reference](documentation/api-integration.md) for request examples and error responses.
 
-The default checkpoint path is `app/weights/best.pt`, which is intentionally excluded from Git. Copy `.env.example` to `.env`, set the researcher username, password hash, and session secret, then set `KOA_WEIGHTS` to an authorized compatible checkpoint. PowerShell environment variables also work for the model path:
+The default checkpoint path is `app/weights/best.pt`, stored in Git LFS. Copy `.env.example` to `.env` and set the researcher username, password hash, and session secret. The default `KOA_WEIGHTS` path already points to the included checkpoint. PowerShell environment variables also work for the model path:
 
 ```powershell
 $env:KOA_WEIGHTS = "C:\path\to\authorized\best.pt"
@@ -386,7 +386,7 @@ python -m pytest tests
 
 ## Limitations and future research
 
-- No dataset, trained checkpoint, or research output files are distributed in this snapshot.
+- The source dataset and generated research outputs are not distributed in this snapshot. The selected inference checkpoint is included through Git LFS.
 - Performance on independent hospitals, scanners, and populations has not been established by this software release.
 - XAI maps are model explanations, not clinical evidence or validated anatomical findings. ROI localization requires reviewed annotations.
 - Reproducing research workflows requires authorized dataset access and suitable compute.

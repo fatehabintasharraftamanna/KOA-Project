@@ -32,7 +32,7 @@ Edit `.env` and set a researcher username, a Werkzeug password hash, a long rand
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-The sample `DATABASE_URL` targets PostgreSQL in the root Compose setup. `KOA_COOKIE_SECURE=false` is for loopback HTTP development; enable secure cookies only behind approved HTTPS. The checkpoint and `.env` remain local and ignored by Git.
+The sample `DATABASE_URL` targets PostgreSQL in the root Compose setup. `KOA_COOKIE_SECURE=false` is for loopback HTTP development; enable secure cookies only behind approved HTTPS. The selected checkpoint is tracked with Git LFS; install Git LFS and run `git lfs pull` after cloning. Keep `.env` private and ignored by Git.
 
 ## Start the application
 

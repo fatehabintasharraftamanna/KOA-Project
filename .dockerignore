@@ -11,6 +11,6 @@ results
 analysis
 instance
 db-backups
-app/weights
 *.sqlite3
-*.pt
+**/*.pt
+!app/weights/best.pt

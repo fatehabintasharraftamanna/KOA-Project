@@ -16,11 +16,10 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 
-# Local datasets and model checkpoint
+# Local datasets and archived checkpoints
 data/
 datasets/*
 !datasets/README.md
-/app/weights/best.pt
 /KOA_Full_Project/app/weights/best.pt
 
 # Research outputs pending privacy and redistribution review

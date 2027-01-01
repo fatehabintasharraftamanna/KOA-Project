@@ -46,4 +46,4 @@ Figma work should precede large visual changes when a design file and design own
 - `database/`: private SQLAlchemy models and Alembic migrations.
 - `src/knee_oa_xai/`: research and model workflow.
 
-The backend and database directories are separate private Git repositories. The root repository contains the public frontend, research code, deployment configuration, and documentation. Keep datasets, checkpoints, `.env`, private database records, and generated outputs out of Git.
+The backend and database directories are separate private Git repositories. The root repository contains the public frontend, research code, deployment configuration, documentation, and selected inference checkpoint stored through Git LFS. Keep source datasets, `.env`, private database records, and generated outputs out of Git.

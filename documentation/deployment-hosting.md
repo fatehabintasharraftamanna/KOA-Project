@@ -6,9 +6,9 @@
 
 ## Local deployment
 
-The root `docker-compose.yml` starts PostgreSQL and the FastAPI/React application. The app image builds the Vite frontend and runs Uvicorn. Services bind to loopback for local use. The Compose PostgreSQL username/password are development-only values; do not reuse them in a hosted environment. A model checkpoint is mounted read-only from the ignored local `app/weights/` directory.
+The root `docker-compose.yml` starts PostgreSQL and the FastAPI/React application. The app image builds the Vite frontend and runs Uvicorn. Services bind to loopback for local use. The Compose PostgreSQL username/password are development-only values; do not reuse them in a hosted environment. The selected checkpoint is stored at `app/weights/best.pt` with Git LFS, included in the Docker build context, and mounted read-only by Compose.
 
-Before starting, clone the private `backend/` and `database/` repositories, copy `.env.example` to `.env`, set a bootstrap administrator password hash and a random session secret, and place an authorized compatible checkpoint in the configured location. Local registration can be enabled with `KOA_ALLOW_REGISTRATION=true`; registered users receive separate histories. Start with `docker compose up --build` or use `START_APP.bat` for the local development workflow.
+Before starting, install Git LFS and run `git lfs pull`, clone the private `backend/` and `database/` repositories, copy `.env.example` to `.env`, and set a bootstrap administrator password hash and a random session secret. The selected checkpoint is already at the configured default path. Local registration can be enabled with `KOA_ALLOW_REGISTRATION=true`; registered users receive separate histories. Start with `docker compose up --build` or use `START_APP.bat` for the local development workflow.
 
 ## Hosted deployment gate
 
@@ -26,7 +26,7 @@ Required work before hosting includes:
 
 ## Data and model handling
 
-PostgreSQL stores private prediction summaries but not uploaded image bytes or original filenames. Treat grades and probabilities as sensitive research data. Keep database backups, datasets, checkpoints, and generated results outside Git and public artifacts. The application temporarily holds each upload for local inference and removes its temporary file after processing.
+PostgreSQL stores private prediction summaries but not uploaded image bytes or original filenames. Treat grades and probabilities as sensitive research data. Keep database backups, source datasets, unreviewed checkpoints, and generated results outside Git and public artifacts. The selected inference checkpoint is distributed through Git LFS. The application temporarily holds each upload for local inference and removes its temporary file after processing.
 
 ## Release checks
 

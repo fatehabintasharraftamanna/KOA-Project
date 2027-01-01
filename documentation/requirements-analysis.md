@@ -63,7 +63,7 @@ Patients and clinicians are not intended users of the predictions for care. The 
 | --- | --- | --- |
 | QR-01 | Research runs shall expose their configuration and produce evaluation outputs that can be reviewed. | Run configuration and output files are documented by the research workflow. |
 | QR-02 | The inference interface shall make model readiness, progress, errors, predicted grade, probabilities, and explanation views understandable. | Visible status messages, result table, probability display, and heatmap controls. |
-| QR-03 | The local inference path shall not require a checkpoint to be committed to the repository. | The checkpoint is supplied locally through `KOA_WEIGHTS` or the documented local path. |
+| QR-03 | The default inference checkpoint shall be versioned through Git LFS at `app/weights/best.pt`, with `KOA_WEIGHTS` available for authorized compatible overrides. | The selected app checkpoint is tracked through Git LFS; raw datasets and outputs remain separate. |
 | QR-04 | Public repository contents shall exclude raw datasets, local environment files, and generated research outputs unless separately reviewed for sharing. | Repository ignore rules and documentation. |
 | QR-05 | Research limitations and non-clinical use shall be communicated wherever the project or inference interface is described. | README and app disclaimer. |
 | QR-06 | Local credentials and session secrets shall not be committed to the public repository. | `.env` is ignored; `.env.example` contains blank secret values and setup instructions. |
@@ -71,7 +71,7 @@ Patients and clinicians are not intended users of the predictions for care. The 
 ## 7. Constraints and dependencies
 
 - Source datasets are not included. Users need authorized access and must provide data in the documented layout.
-- Model weights are not included. Local prediction requires a compatible checkpoint configured through `KOA_WEIGHTS` or the default application path.
+- The selected inference checkpoint is included through Git LFS at `app/weights/best.pt`. Local prediction can use that default or another compatible checkpoint configured through `KOA_WEIGHTS`; source training data remains separate.
 - Training and full research workflows may require GPU-backed compute and the research dependencies.
 - The inference interface runs through the local FastAPI application and uses the configured model checkpoint.
 - X-ray files accepted by the current interface are JPG and PNG, with a maximum of 10 images per request batch.
