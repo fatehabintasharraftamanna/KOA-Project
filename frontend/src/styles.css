@@ -286,3 +286,11 @@
 :root[data-theme="light"] .button-secondary:hover{background:#e0f2fe;border-color:#7dd3fc}
 :root[data-theme="light"] .public-menu-toggle{border-color:#cde7f5;color:#075985;background:#f0f9ff}
 :root[data-theme="light"] .public-links.public-links-open{background:#f8fcff;border-color:#d7eaf6}
+
+.member-avatar{width:76px;height:94px;border-radius:12px;background:#e0f2fe}
+.member-avatar img{object-fit:cover;object-position:center 28%}
+.team-lead-pill{display:inline-flex;width:max-content;padding:4px 8px;border-radius:999px;color:#075985;background:#e0f2fe;font-size:9px;font-weight:800;letter-spacing:.04em}
+.public-members article>span:first-child{width:68px;height:78px;border-radius:11px}
+.public-member-photo{object-fit:cover;object-position:center 28%}
+:root[data-theme="dark"] .team-lead-pill{color:#bae6fd;background:#173451}
+@media(max-width:480px){.member-avatar{width:66px;height:82px}.public-members article>span:first-child{width:60px;height:70px}}
