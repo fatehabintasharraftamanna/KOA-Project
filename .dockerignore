@@ -13,4 +13,5 @@ instance
 db-backups
 *.sqlite3
 **/*.pt
-!app/weights/best.pt
+**/*.onnx
+!app/weights/best.onnx

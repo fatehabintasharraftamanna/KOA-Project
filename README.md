@@ -14,13 +14,13 @@
 
 **Public research showcase:** [Open the website](https://fatehabintasharraftamanna.github.io/KOA-Project/)
 
-The GitHub Pages site is a static showcase for the project, methodology, reported held-out metrics, team, and research disclaimer. Sign-in, X-ray upload, inference, Grad-CAM generation, and saved analysis history require the local FastAPI + PostgreSQL stack described below; the public showcase does not accept or upload X-ray images. The Pages deployment workflow is [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+The GitHub Pages site is a static showcase for the project, methodology, reported held-out metrics, team, and research disclaimer. The static showcase does not accept X-ray images. Sign-in, analysis, and history open in the full-stack workspace when `KOA_WORKSPACE_URL` is configured; that workspace requires FastAPI and PostgreSQL. The Pages deployment workflow is [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
 ## Project overview
 
 This project contains Python code for five-class Kellgren–Lawrence (KL0–KL4) knee-radiograph research, plus a local full-stack inference interface. The research and model layer uses Python/PyTorch; the browser UI uses React and TypeScript; the API uses FastAPI; and account/history data uses SQLAlchemy/Alembic with SQLite for lightweight local development or PostgreSQL for hosted deployments.
 
-The compatible inference checkpoint is included at `app/weights/best.pt` through Git LFS. The source dataset, image-level outputs, and generated research results are not included in this public snapshot. Install Git LFS and run `git lfs pull` after cloning to retrieve the checkpoint. The thesis and manuscript files supplied for public access are indexed in the [academic documentation](documentation/README.md). Dataset setup notes are in the [Kaggle guide](kaggle/KAGGLE_STEPS.md).
+The PyTorch source checkpoint is `app/weights/best.pt`; Docker deploys the converted low-memory ONNX model at `app/weights/best.onnx`. Both artifacts use Git LFS. The source dataset, image-level outputs, and generated research results are not included in this public snapshot. Install Git LFS and run `git lfs pull` after cloning to retrieve the checkpoint. The thesis and manuscript files supplied for public access are indexed in the [academic documentation](documentation/README.md). Dataset setup notes are in the [Kaggle guide](kaggle/KAGGLE_STEPS.md).
 
 ### Purpose and intended users
 

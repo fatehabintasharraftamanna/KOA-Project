@@ -3,6 +3,7 @@ pydantic>=2.10,<3
 uvicorn[standard]>=0.34,<1
 python-multipart>=0.0.20
 python-dotenv>=1.0
+onnxruntime>=1.20,<2
 Werkzeug>=3.1
 SQLAlchemy>=2.0,<3
 alembic>=1.14,<2

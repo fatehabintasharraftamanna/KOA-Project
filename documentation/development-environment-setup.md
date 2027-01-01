@@ -46,7 +46,7 @@ npm --prefix frontend run dev
 
 Open `http://127.0.0.1:5173`. FastAPI's local OpenAPI page is `http://127.0.0.1:8000/docs`. `START_APP.bat` is the Windows convenience launcher. The initial Alembic migration is applied when the API starts. For a production build, run `npm --prefix frontend run build`; FastAPI serves `frontend/dist` when present.
 
-`/api/status` checks checkpoint path availability. `/api/readyz` checks database access and loads the configured checkpoint/runtime once, so a missing native PyTorch DLL is surfaced before upload. A real prediction still requires a compatible checkpoint and working PyTorch runtime.
+`/api/status` checks checkpoint path availability. `/api/readyz` checks database access and loads the configured runtime once. The Docker deployment uses the ONNX artifact and lightweight ONNX Runtime; local `.pt` development uses PyTorch. After replacing the PyTorch checkpoint, regenerate the app artifact with `python scripts/export_checkpoint_onnx.py` (the `onnx` package is included in `requirements-dev.txt`).
 
 ## Tests and quality checks
 
