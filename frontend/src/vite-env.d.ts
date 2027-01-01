@@ -2,6 +2,7 @@
 
 interface ImportMetaEnv {
   readonly VITE_PUBLIC_SHOWCASE?: string;
+  readonly VITE_WORKSPACE_URL?: string;
 }
 
 interface ImportMeta {

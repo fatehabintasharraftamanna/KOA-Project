@@ -1,7 +1,7 @@
 # Deployment and Hosting Plan
 
-**Status:** Local Docker configuration is available; no hosted deployment has been created.  
-**Target:** Local multi-account researcher use plus a static GitHub Pages project showcase. Full hosted inference remains deferred until deployment gates pass.
+**Status:** The GitHub Pages showcase is static. A hosted full-stack workspace is not yet deployed.
+**Target:** Keep the GitHub Pages project showcase and link its sign-in entry to a separately hosted full-stack workspace after that service is provisioned.
 **Boundary:** Academic prototype only; not a medical device or clinical service.
 
 ## Local deployment
@@ -12,7 +12,11 @@ Before starting, install Git LFS and run `git lfs pull`, clone the private `back
 
 ## Hosted deployment gate
 
-The static GitHub Pages showcase is informational only. It does not provide authentication, uploads, inference, or history. The local full-stack setup is not approved for public or clinical use. Before any network exposure, an owner must define institutional access policy, data governance and retention, secret management, monitoring and backup operators, incident response, and approved hosting. Verify the exact Python/PyTorch platform and checkpoint compatibility on the target host.
+The GitHub Pages workflow builds with `VITE_PUBLIC_SHOWCASE=true`; Pages serves the informational frontend and cannot run FastAPI. The Pages sign-in entry can open the hosted workspace URL compiled from the GitHub Actions variable `KOA_WORKSPACE_URL`. Until that URL is set and the full-stack service is deployed, the showcase displays setup guidance rather than pretending to authenticate.
+
+The full-stack Docker image requires the `backend/` and `database/` source directories, which are separate private repositories and are not present in the public root repository tree. The deployment build must use an authorized private build context containing both components; do not copy them into the public repository. A production service also needs PostgreSQL, the selected checkpoint, deployment secrets, TLS, and reviewed access/data policy. Verify the exact Python/PyTorch platform and checkpoint compatibility on the target host before opening it to users.
+
+The current session middleware uses signed cookies. Keep the React app and FastAPI API on the same origin in the hosted workspace so the existing same-origin requests and session behavior remain intact. If a separate frontend/API origin is chosen, configure explicit credentialed CORS, update the API client credentials mode, and validate cookie behavior in supported browsers before release.
 
 Required work before hosting includes:
 
