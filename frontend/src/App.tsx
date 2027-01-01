@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Activity, AlertCircle, BarChart3, CheckCircle2, ChevronRight, FileImage, FlaskConical, History, Home, Info, LogOut, Menu, Microscope, Printer, Settings, ShieldCheck, UploadCloud, User, Users, X } from 'lucide-react';
+import { Activity, AlertCircle, BarChart3, CheckCircle2, ChevronRight, FileImage, FlaskConical, History, Home, Info, LogOut, Menu, Microscope, Printer, Settings, ShieldCheck, Sun, Moon, UploadCloud, User, Users, X } from 'lucide-react';
 import { api, type HistoryBatch, type Prediction } from './api';
 
 type Auth = { configured: boolean; registration_enabled?: boolean; authenticated: boolean; username?: string | null; role: string | null };
@@ -41,6 +41,7 @@ function TeamContent() {
 
 export default function App() {
   const [auth, setAuth] = useState<Auth | null>(null);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => localStorage.getItem('koa-theme') === 'light' ? 'light' : 'dark');
   const [page, setPage] = useState<Page>('landing');
   const [menuOpen, setMenuOpen] = useState(false);
   const [username, setUsername] = useState('researcher');
@@ -65,6 +66,8 @@ export default function App() {
   const input = useRef<HTMLInputElement>(null);
   const previews = useMemo(() => files.map(file => ({ file, url: URL.createObjectURL(file) })), [files]);
   useEffect(() => () => previews.forEach(item => URL.revokeObjectURL(item.url)), [previews]);
+  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('koa-theme', theme); }, [theme]);
+  const themeButton = <button className="theme-toggle" type="button" aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={20}/> : <Moon size={20}/>}</button>;
 
   useEffect(() => {
     api<Auth>('/auth/status').then(value => { setAuth(value); setPage(value.authenticated ? 'dashboard' : 'landing'); })
@@ -178,7 +181,7 @@ export default function App() {
 
   if (!auth.authenticated) return (
     <div className="public-shell">
-      <header className="public-nav" aria-label="Knee OA research project"><a className="public-brand" href="#home"><span className="brand-symbol"><Activity/></span><span>Knee OA <b>Research</b></span></a><button className="public-menu-toggle" aria-label="Toggle public navigation" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<X size={20}/>:<Menu size={20}/>}</button><nav className={menuOpen?'public-links public-links-open':'public-links'} aria-label="Public navigation"><a href="#features">Features</a><a href="#methodology">Methodology</a><a href="#performance">Performance</a><a href="#team">Team</a><a href="#disclaimer">Disclaimer</a><button className="button button-primary" onClick={()=>{setAuthMode('login');go('auth');}}>Get started <ChevronRight size={16}/></button></nav></header>
+      <header className="public-nav" aria-label="Knee OA research project"><a className="public-brand" href="#home"><span className="brand-symbol"><Activity/></span><span>Knee OA <b>Research</b></span></a>{themeButton}<button className="public-menu-toggle" aria-label="Toggle public navigation" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<X size={20}/>:<Menu size={20}/>}</button><nav className={menuOpen?'public-links public-links-open':'public-links'} aria-label="Public navigation"><a href="#features">Features</a><a href="#methodology">Methodology</a><a href="#performance">Performance</a><a href="#team">Team</a><a href="#disclaimer">Disclaimer</a><button className="button button-primary" onClick={()=>{setAuthMode('login');go('auth');}}>Get started <ChevronRight size={16}/></button></nav></header>
       {page==='auth' ? <><main className="auth-wrap"><button className="back-link" onClick={()=>go('landing')}>← Back to project overview</button><section className="auth-card"><span className="auth-icon"><Activity/></span><span className="eyebrow">SECURE RESEARCH WORKSPACE</span><h1>{authMode==='login'?'Welcome back':'Create your account'}</h1><p>Sign in to continue your knee X-ray research workflow.</p>
         {!auth.configured&&<div className="inline-notice warning"><AlertCircle size={18}/>Authentication is not configured. Set the local account in <code>.env</code>.</div>}
         <form className="form-stack" onSubmit={signIn}><label>Username<input autoComplete="username" minLength={authMode==='register'?3:1} maxLength={32} value={username} onChange={event=>setUsername(event.target.value)} required/></label><label>Password<input autoComplete={authMode==='register'?'new-password':'current-password'} minLength={authMode==='register'?8:1} type="password" value={password} onChange={event=>setPassword(event.target.value)} required/></label>{authMode==='register'&&<p className="form-hint">Use 3–32 letters, numbers, dots, underscores, or hyphens for your username. Passwords need at least 8 characters.</p>}<button className="button button-primary full-width" disabled={busy||!auth.configured}>{busy?'Please wait...':authMode==='register'?'Create account':'Sign in'}</button>{message&&<p className="form-error" role="alert">{message}</p>}</form>
@@ -196,7 +199,7 @@ export default function App() {
   return <div className="workspace-shell">
     {menuOpen&&<button className="sidebar-backdrop" aria-label="Close navigation" onClick={()=>setMenuOpen(false)}/>}
     <aside className={'sidebar '+(menuOpen?'sidebar-open':'')}><a className="sidebar-brand" href="#dashboard" onClick={event=>{event.preventDefault();go('dashboard');}}><span className="brand-symbol"><Activity/></span><span>Knee OA <b>Research</b><small>Analysis workspace</small></span></a><div className="sidebar-label">WORKSPACE</div><nav className="side-nav">{nav.map(({id,title,icon:Icon})=><button className={'side-link '+(page===id?'side-active':'')} key={id} onClick={()=>go(id)}><Icon size={18}/><span>{title}</span></button>)}</nav><div className="sidebar-label">ACCOUNT</div><nav className="side-nav"><button className={'side-link '+(page==='account'?'side-active':'')} onClick={()=>go('account')}><Settings size={18}/><span>Settings</span></button>{auth.role==='admin'&&<button className={'side-link '+(page==='users'?'side-active':'')} onClick={()=>go('users')}><Users size={18}/><span>User management</span></button>}</nav><div className="sidebar-bottom"><div className="sidebar-user"><span className="avatar">{auth.username?.slice(0,1).toUpperCase()}</span><span><b>{auth.username}</b><small>{auth.role==='admin'?'Administrator':'Researcher'}</small></span></div><button className="side-link" onClick={signOut}><LogOut size={17}/><span>Sign out</span></button></div></aside>
-    <div className="workspace-main"><header className="workspace-topbar"><div className="topbar-title"><button className="menu-toggle" aria-label="Open navigation" onClick={()=>setMenuOpen(true)}><Menu/></button><div><small>KOA RESEARCH WORKSPACE</small><h1>{pageTitle}</h1></div></div><div className="topbar-tools"><span className={'ready-pill '+(ready?'ready':'not-ready')}><i/>{ready?'Model ready':'Checking model'}</span><span className="top-avatar" title={auth.username||''}>{auth.username?.slice(0,1).toUpperCase()}</span></div></header>
+    <div className="workspace-main"><header className="workspace-topbar"><div className="topbar-title"><button className="menu-toggle" aria-label="Open navigation" onClick={()=>setMenuOpen(true)}><Menu/></button><div><small>KOA RESEARCH WORKSPACE</small><h1>{pageTitle}</h1></div></div><div className="topbar-tools"><span className={'ready-pill '+(ready?'ready':'not-ready')}><i/>{ready?'Model ready':'Checking model'}</span>{themeButton}<span className="top-avatar" title={auth.username||''}>{auth.username?.slice(0,1).toUpperCase()}</span></div></header>
     <main className="workspace-content">
 
 
