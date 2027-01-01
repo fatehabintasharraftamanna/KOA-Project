@@ -12,7 +12,7 @@
 
 ## Live project website
 
-**Public research showcase:** [Open the website](https://fatehabintasharraftamanna.github.io/KOA_Project_team_fixed/)
+**Public research showcase:** [Open the website](https://fatehabintasharraftamanna.github.io/KOA-Project/)
 
 The GitHub Pages site is a static showcase for the project, methodology, reported held-out metrics, team, and research disclaimer. Sign-in, X-ray upload, inference, Grad-CAM generation, and saved analysis history require the local FastAPI + PostgreSQL stack described below; the public showcase does not accept or upload X-ray images. The Pages deployment workflow is [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
@@ -415,5 +415,5 @@ No license is currently specified for this repository. Public availability shoul
 
 ## Open the project website
 
-[Open the KOA project website](https://fatehabintasharraftamanna.github.io/KOA_Project_team_fixed/)
+[Open the KOA project website](https://fatehabintasharraftamanna.github.io/KOA-Project/)
 

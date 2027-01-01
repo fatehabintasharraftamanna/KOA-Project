@@ -43,7 +43,7 @@ jobs:
         working-directory: frontend
         env:
           VITE_PUBLIC_SHOWCASE: "true"
-        run: npm run build -- --base=/KOA_Project_team_fixed/
+        run: npm run build -- --base=/KOA-Project/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
