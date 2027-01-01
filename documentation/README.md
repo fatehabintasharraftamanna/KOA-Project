@@ -6,7 +6,7 @@ For the project purpose, intended users, scope, requirements, schedule, team rol
 
 For the current frontend, backend, database/storage, API, and research-pipeline design, see the [system architecture design](system-architecture.md).
 
-The browser-to-Flask request flow, endpoint contracts, error behavior, and data handling are documented in [API Integration](api-integration.md).
+The React-to-FastAPI request flow, endpoint contracts, error behavior, and data handling are documented in [API Integration](api-integration.md).
 
 The current GitHub/Kaggle touchpoints, local model boundary, and adoption gates for email, payment, maps, analytics, and hosted AI are documented in [Third-Party Integrations](third-party-integrations.md).
 
@@ -18,13 +18,15 @@ For GitHub cloning, VS Code, Python environments, dependency profiles, local env
 
 For the local analyzer's sign-in, upload, result interpretation, history, and troubleshooting steps, see the [User Guide](user-guide.md).
 
-For the local Flask server, configured researcher login, route permissions, upload checks, and request/response behavior, see the [backend development guide](backend-development.md).
+For the local FastAPI server, configured researcher login, upload checks, and request/response behavior, see the [backend development guide](backend-development.md).
 
 For the prepared production-serving, domain, DNS, TLS, storage, monitoring, and release-gate plan, see [Deployment and Hosting](deployment-hosting.md).
 
+For routine liveness checks, PostgreSQL backup and restore, dependency updates, and bug/feature handling, see [Monitoring and Maintenance](monitoring-maintenance.md).
+
 For the local analyzer’s page inventory, design tokens, responsive rules, component states, Figma organization outline, and developer handoff, see the [UI design system and developer handoff](ui-design-specification.md). The [UI/UX review](ui-ux-design.md) records the checklist review, current flow, implementation refinements, and outstanding usability validation.
 
-The [UX validation report](ux-validation-report.md) records code-level checks, Flask route smoke results, selected contrast measurements, findings, and user/device/model validation that remains outstanding.
+The [UX validation report](ux-validation-report.md) records the current automated-check setup and the browser, accessibility, and model validation that remains outstanding.
 
 The filenames indicate version labels such as `R2`, `Marked`, and `Blinded`. They do not establish a complete chronology, so no additional ordering is inferred here.
 

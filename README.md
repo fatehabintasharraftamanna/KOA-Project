@@ -11,7 +11,7 @@
 
 ## Project overview
 
-This project contains Python code for experimenting with five-class Kellgren–Lawrence (KL0–KL4) grading of knee radiographs. It includes a PyTorch training and evaluation pipeline, explainable-AI utilities, and an optional Flask application for local inference.
+This project contains Python code for five-class Kellgren–Lawrence (KL0–KL4) knee-radiograph research, plus a local full-stack inference interface. The research and model layer uses Python/PyTorch; the browser UI uses React and TypeScript; the API uses FastAPI; and local history uses PostgreSQL through SQLAlchemy and Alembic.
 
 The source dataset, trained model weights, image-level outputs, and generated research results are not included in this public snapshot. The thesis and manuscript files supplied for public access are indexed in the [academic documentation](documentation/README.md). Dataset setup notes are in the [Kaggle guide](kaggle/KAGGLE_STEPS.md).
 
@@ -24,7 +24,7 @@ The project supports academic study of five ordered KL grades, reproducible comp
 | In scope | Outside the current scope |
 | --- | --- |
 | Dataset integrity and preprocessing workflows; CNN and Transformer training; ordinal and standard objectives; evaluation, statistical comparisons, XAI, and conditional ROI analysis. | Diagnosis, treatment or triage advice; claims of clinical validation; distribution of source X-ray data or checkpoints; hosted multi-user clinical service. |
-| Optional local Flask inference with a compatible, authorized checkpoint, including KL probabilities and Grad-CAM display. | External patient-record integration, public registration, or a production clinical deployment. |
+| Local React + TypeScript interface and FastAPI inference service with a compatible, authorized checkpoint, including KL probabilities and Grad-CAM display. | External patient-record integration, public registration, or a production clinical deployment. |
 | Public indexing of supplied thesis, manuscript, and reviewer-response documents. | Inferring a submission chronology from filenames alone. |
 
 See the [requirements analysis](documentation/requirements-analysis.md) for the full feature inventory, current requirements, candidate additions, assumptions, and acceptance criteria.
@@ -49,17 +49,17 @@ The timeline, milestones, risk register, technology plan, and budget assumptions
 - Use standard and ordinal-learning losses implemented in the research code.
 - Run dataset integrity checks and model evaluation workflows.
 - Generate saliency explanations and optional ROI-localization analyses.
-- Run an optional local Flask inference interface when an authorized compatible checkpoint is supplied.
+- Run a local React/FastAPI inference interface when PostgreSQL and an authorized compatible checkpoint are configured.
 
 ## Testing and quality assurance
 
-The full automated suite covers research-core units, database validation, Flask/API behavior, static UI contracts, and an API-to-SQLite end-to-end workflow with stubbed inference. It includes tests from the private backend/database repositories, so clone those folders first if you have access; otherwise run the public checks with `python -m pytest -q tests`. See the [Testing and QA report](documentation/testing-and-qa.md) for results and limits.
+Python checks use pytest and HTTPX; browser checks use Playwright with axe-core. The full suite includes private backend/database repositories and requires the corresponding dependencies. See the [Testing and QA report](documentation/testing-and-qa.md) for commands and limits.
 
 Security and performance validation, including data handling, access-control tests, response headers, Windows model-runtime limitations, and outstanding browser/performance benchmarks, is recorded in the [Security and Performance Validation report](documentation/security-performance-validation.md).
 
 ## Third-party integrations
 
-The active external platforms are GitHub for public and private source repositories and Kaggle Notebooks for GPU-backed research runs. The demo's image analysis stays in the local Flask/PyTorch process; it does not send radiographs to an external AI provider. Email, payment, maps, and analytics integrations are not part of the current workflow. See the [third-party integration decisions and data-flow plan](documentation/third-party-integrations.md).
+The active external platforms are GitHub for public and private source repositories and Kaggle Notebooks for GPU-backed research runs. The demo's image analysis stays in the local FastAPI/PyTorch process; it does not send radiographs to an external AI provider. Email, payment, maps, and analytics integrations are not part of the current workflow. See the [third-party integration decisions and data-flow plan](documentation/third-party-integrations.md).
 
 ## System architecture
 
@@ -67,19 +67,19 @@ The project has an offline research pipeline and an optional local inference app
 
 ### Frontend architecture
 
-The frontend is one static HTML page with browser-native CSS and JavaScript. It first checks the local researcher sign-in, then keeps selected files and completed predictions in browser memory, shows previews and progress, and submits each selected image separately to the local API. Results include KL probabilities, a heatmap overlay, and a browser print view.
+The frontend is a Vite-built React and TypeScript application styled with Tailwind CSS and project CSS. It checks local researcher sign-in, keeps selected files and prediction outputs in browser memory, and submits each image to the local API. Results include KL probabilities and Grad-CAM visualizations.
 
 ```mermaid
 flowchart LR
-    User[Researcher] --> Page[Static page<br/>app/static/index.html]
+    User[Researcher] --> Page[React + TypeScript UI<br/>frontend/]
     Page --> Upload[Image selection<br/>browse or drag and drop]
     Upload --> State[Browser state<br/>files, previews, results]
-    Page --> AuthRequest[GET /auth/status]
+    Page --> AuthRequest[GET /api/auth/status]
     AuthRequest --> Login[Local sign-in gate]
-    Login --> StatusRequest[GET /status]
-    StatusRequest --> API[Same-origin Flask API]
+    Login --> StatusRequest[GET /api/status]
+    StatusRequest --> API[Same-origin FastAPI API]
     API --> Status[Readiness notice]
-    State --> PredictRequest[POST /predict<br/>one file at a time]
+    State --> PredictRequest[POST /api/predict<br/>one file at a time]
     PredictRequest --> API
     API --> Results[Results table and image details]
     Results --> Explain[Probability bars and Grad-CAM overlay]
@@ -88,15 +88,15 @@ flowchart LR
 
 ### Backend architecture
 
-Flask serves the page and handles local authentication, readiness, and prediction requests. A configured researcher session with the `analyze` permission is required for `/status` and `/predict`. The inference adapter loads the configured ConvNeXt-Tiny checkpoint lazily on CPU. For each image it validates and preprocesses the upload, calculates five KL probabilities, creates Grad-CAM, returns JSON, and removes the temporary upload. See the [backend development guide](documentation/backend-development.md) for setup and API details.
+FastAPI handles local authentication, readiness, and prediction requests. A configured researcher session is required for `/api/status` and `/api/predict`. The inference adapter loads the configured ConvNeXt-Tiny checkpoint lazily on CPU. For each image it validates and preprocesses the upload, calculates five KL probabilities, creates Grad-CAM, returns JSON, and removes the temporary upload. See the [backend development guide](documentation/backend-development.md) for setup and API details.
 
 ```mermaid
 flowchart TD
-    Browser[Browser page] --> Routes[Flask routes<br/>backend/server.py]
-    Routes --> Auth[GET /auth/status, POST /login, /logout]
+    Browser[React browser UI] --> Routes[FastAPI routes<br/>backend/server.py]
+    Routes --> Auth[GET /api/auth/status, POST /api/login, /api/logout]
     Routes --> Guard[Signed session and analyze permission]
-    Guard --> Status[GET /status<br/>checkpoint path check]
-    Guard --> Predict[POST /predict<br/>one validated image]
+    Guard --> Status[GET /api/status<br/>checkpoint path check]
+    Guard --> Predict[POST /api/predict<br/>one validated image]
     Predict --> Temp[Temporary upload file]
     Temp --> Adapter[Inference adapter<br/>backend/inference.py]
     Checkpoint[Local checkpoint<br/>KOA_WEIGHTS] --> Adapter
@@ -111,18 +111,18 @@ flowchart TD
 
 ### Database and storage architecture
 
-The local app uses SQLite for private analysis history. It stores batch timestamps/status, model label, item order, predicted KL grade, five class probabilities, OA probability, and inversion status. It does not store the uploaded image, original filename, or password. Browser results still stay in memory for the current page session; stored summaries can be read from the authenticated `/history` API and deleted by batch. Each uploaded image is temporarily written for inference and then deleted. The separate research workflow reads an authorized dataset and writes runs, checkpoints, metrics, and figures to a local `results/` directory.
+The local app uses PostgreSQL for private analysis history. It stores batch timestamps/status, model label, item order, predicted KL grade, five class probabilities, OA probability, and inversion status. It does not store the uploaded image, original filename, or password. Browser results stay in memory for the current page session; stored summaries can be read from the authenticated `/api/history` API and deleted by batch. Each uploaded image is temporarily written for inference and then deleted. The separate research workflow reads an authorized dataset and writes runs, checkpoints, metrics, and figures to a local `results/` directory.
 
-The Flask service and SQLite implementation are maintained in separate private repositories: [backend](https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_backend) and [database](https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_database). The matching local folders are ignored by this public repository. Users with access can clone both repositories into the project root before starting the optional local app. The live SQLite file and backups remain local and ignored; the default is `instance/koa_history.sqlite3`, configurable with `KOA_DATABASE_PATH`.
+The FastAPI service and PostgreSQL implementation are maintained in separate private repositories: [backend](https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_backend) and [database](https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_database). The matching local folders are ignored by this public repository. Users with access can clone both repositories into the project root before starting the local app. PostgreSQL runs through the root `docker-compose.yml` for local development; database files remain in a local Docker volume and are not committed.
 
 ```mermaid
 flowchart LR
     BrowserMemory[Browser memory<br/>current session results]
-    API[Local Flask API]
-    History[Private SQLite history<br/>instance/koa_history.sqlite3]
+    API[Local FastAPI API]
+    History[Private PostgreSQL history]
     TempFile[OS temporary file<br/>one uploaded image]
     Checkpoint[Local checkpoint<br/>configured by KOA_WEIGHTS]
-    ModelMemory[Flask process memory<br/>loaded model]
+    ModelMemory[FastAPI process memory<br/>loaded model]
     Dataset[Authorized research dataset<br/>local or hosted workspace]
     CLI[Offline research scripts]
     Results[Local results directory<br/>runs, tables, figures]
@@ -142,37 +142,38 @@ flowchart LR
     GitHub -.-> Results
 ```
 
-The migration SQL, query layer, and SQLite history APIs are stored in the private database repository; the populated SQLite file remains local and ignored. PostgreSQL with private object storage remains a future option for an approved hosted multi-user service.
+The SQLAlchemy models, Alembic migrations, and PostgreSQL history APIs are stored in the private database repository. Local database backups remain private and ignored. The app stores minimized prediction summaries only, not radiographs or original filenames.
 
 ### API architecture
 
-The browser and Flask server use a same-origin JSON and multipart API. Sign-in, model readiness, batch creation, image predictions, batch completion, history refresh, and history deletion are connected. The [API Integration guide](documentation/api-integration.md) documents endpoint contracts, error responses, and data flow. The current API endpoints are:
+The React browser and FastAPI server use same-origin `/api` JSON and multipart routes. Sign-in, model readiness, batch creation, image predictions, batch completion, history refresh, and history deletion are connected. The [API Integration guide](documentation/api-integration.md) documents endpoint contracts, error responses, and data flow. The current API endpoints are:
 
 | Endpoint | Purpose | Current behavior |
 | --- | --- | --- |
-| `GET /` | Serve the application page. | Returns `app/static/index.html`. |
-| `GET /auth/status`, `POST /login`, `POST /logout` | Check or change local sign-in state. | One configured researcher account; the login screen explains local setup when secrets are missing. |
-| `POST /analysis-batches`, `POST /analysis-batches/<id>/complete` | Open and finalize one analysis batch. | Saves batch status and expected/failure counts without recording image names or image content. |
-| `GET /history`, `GET /history/summary`, `DELETE /history/<id>` | Read, aggregate, or delete local prediction summaries. | Session-protected; `GET` returns up to 100 batches, summary groups counts by KL grade, and `DELETE` removes a batch and its prediction rows. |
-| `GET /status` | Check checkpoint availability. | Requires the `analyze` permission and returns `{"ready": true/false}` based on whether the configured file exists. It does not verify that the checkpoint loads successfully. |
-| `POST /predict` | Analyze one image. | Requires the `analyze` permission, validates a JPG/PNG upload up to 20 MiB, and returns the predicted grade, five probabilities, KL2-or-higher probability, inversion flag, and base64 PNG data for the processed image and heatmap. |
+| `GET /api/healthz` | Liveness probe. | Public minimal `{"status":"ok"}` response. |
+| `GET /api/readyz` | Readiness probe. | Public PostgreSQL query and checkpoint availability checks; returns `503` when either is unavailable. Does not load the model. |
+| `GET /api/auth/status`, `POST /api/login`, `POST /api/logout` | Check or change local sign-in state. | One configured researcher account; the login screen explains local setup when secrets are missing. |
+| `POST /api/analysis-batches`, `POST /api/analysis-batches/<id>/complete` | Open and finalize one analysis batch. | Saves batch status and expected/failure counts without recording image names or image content. |
+| `GET /api/history`, `GET /api/history/summary`, `DELETE /api/history/<id>` | Read, aggregate, or delete local prediction summaries. | Session-protected; `GET` returns up to 100 batches, summary groups counts by KL grade, and `DELETE` removes a batch and its prediction rows. |
+| `GET /api/status` | Check checkpoint availability. | Requires a signed-in researcher and returns `{"ready": true/false}` based on whether the configured file exists. |
+| `POST /api/predict` | Analyze one image. | Requires a signed-in researcher, validates a JPG/PNG upload up to 20 MiB, and returns the predicted grade, five probabilities, OA probability, inversion flag, and base64 PNG data for processed and Grad-CAM images. |
 
 ```mermaid
 sequenceDiagram
     actor User
     participant UI as Browser UI
-    participant API as Flask API
+    participant API as FastAPI service
     participant Temp as Temporary file
     participant Infer as Inference adapter
     participant Model as Model and Grad-CAM
 
     User->>UI: Select up to 10 JPG/PNG images
-    UI->>API: GET /status
+    UI->>API: GET /api/status
     API-->>UI: {ready, history_enabled}
     UI->>API: POST /analysis-batches
     API-->>UI: batch UUID
     loop Each selected image, sequentially
-        UI->>API: POST /predict with image, batch UUID, item index
+        UI->>API: POST /api/predict with image, batch UUID, item index
         API->>Temp: Save uploaded image
         API->>Infer: Run prediction using temp path
         Infer->>Model: Preprocess, classify, explain
@@ -192,27 +193,32 @@ Missing image fields return `400`; oversized or unsupported uploads return `413`
 - **Python 3.11–3.13 (recommended)**, **PyTorch**, **torchvision**, and **timm**
 - **NumPy**, **pandas**, **SciPy**, **scikit-learn**, **scikit-image**, **OpenCV**, and **Matplotlib**
 - **pytorch-grad-cam** and **LIME**
-- **Flask** for the local inference API and a static **HTML/CSS/JavaScript** interface
+- **FastAPI + Pydantic** for the local API; **React + TypeScript + Vite** for the browser UI
+- **Tailwind CSS**, **Lucide React**, and project CSS for UI styling and icons
+- **PostgreSQL + SQLAlchemy + Alembic** for local analysis history
+- **Playwright + axe-core** for browser and accessibility checks
 
-Dependency lists are maintained in [`requirements.txt`](requirements.txt), [`requirements-research.txt`](requirements-research.txt), and [`requirements-app.txt`](requirements-app.txt). There is no Node.js package configuration.
+Python dependencies are maintained in [`requirements.txt`](requirements.txt), [`requirements-research.txt`](requirements-research.txt), and [`requirements-app.txt`](requirements-app.txt). Frontend dependencies and scripts are in [`frontend/package.json`](frontend/package.json).
 
 ## Development environment setup
 
-The [Development Environment Setup guide](documentation/development-environment-setup.md) covers GitHub cloning and branches, VS Code interpreter/debug profiles, Python virtual environments, app/research/dev dependencies, `.env` account/model/database configuration, migrations, tests, and project structure. `.env.example` is the tracked template; the real `.env`, database file, datasets, checkpoints, and generated results are ignored by Git.
+The [Development Environment Setup guide](documentation/development-environment-setup.md) covers GitHub cloning and branches, Python and Node setup, Docker Compose PostgreSQL, `.env` account/model/database configuration, migrations, tests, and project structure. `.env.example` is the tracked template; the real `.env`, database volume, datasets, checkpoints, and generated results are excluded from Git.
 
-The [Deployment and Hosting Plan](documentation/deployment-hosting.md) prepares an institution-hosted Waitress/Caddy path, domain/DNS, secure-cookie configuration, TLS, storage, monitoring, and release gates. No domain or hosted service is configured; public deployment remains gated on runtime and security review.
+The [Deployment and Hosting Plan](documentation/deployment-hosting.md) documents the current Docker-based local setup and the additional security gates for any hosted service. No domain or hosted service is configured; public deployment remains gated on runtime and security review.
+
+The [Monitoring and Maintenance guide](documentation/monitoring-maintenance.md) documents `/api/healthz` and `/api/readyz`, PostgreSQL backup/restore procedure, update and bug-fix workflow, and current operational limits.
 
 ### Technology stack selection
 
-The stack report compares the requested React/Next.js, Node.js, Django, Laravel, PostgreSQL, MySQL, and MongoDB options with the technologies already used in this project. It records what is implemented separately from conditional recommendations:
+The project now uses the adopted stack described in the [Technology Stack Selection Report](documentation/technology-stack-selection.md):
 
 | Layer | Implemented now | Selection |
 | --- | --- | --- |
-| Frontend | Static HTML, CSS, JavaScript | Keep for the local prototype; consider React if the UI expands into multiple complex workflows. Next.js is deferred. |
-| Backend | Python Flask + PyTorch inference | Keep Flask for direct integration with the Python model. Django is the preferred listed alternative if a larger Python web app is approved; Node.js and Laravel are not current project dependencies. |
-| Database | SQLite for the local analysis-history store | SQLite is appropriate for this single-user, loopback app. PostgreSQL remains a conditional future choice for an approved hosted multi-user service; MySQL and MongoDB are evaluated alternatives. |
+| Frontend | React + TypeScript + Vite + Tailwind CSS | Typed component UI and API client, built locally by Vite. |
+| Backend | Python + FastAPI + Pydantic + OpenCV/PyTorch | Python API and inference stay in one process. |
+| Database | PostgreSQL + SQLAlchemy + Alembic | Relational prediction summaries and versioned migrations. |
 
-These are selection decisions and future options, not claims that the named frameworks or databases have been installed. Read the full [Technology Stack Selection Report](documentation/technology-stack-selection.md) for the comparison, criteria, conditional target architecture, adoption gates, and references. The broader [requirements analysis and project plan](documentation/requirements-analysis.md) also records the project’s technology and compute plan.
+Figma/FigJam remain design tools and are not code dependencies. The broader [requirements analysis and project plan](documentation/requirements-analysis.md) also records the project’s research technology and compute plan.
 
 ## Model architectures
 
@@ -240,9 +246,9 @@ The local analyzer uses a single-page flow: understand the research tool, check 
 
 The [UI/UX Design Review and Improvement Record](documentation/ui-ux-design.md) maps the supplied checklist to the implemented page, records the current flow and provisional user needs, and separates completed refinements from follow-up work. Participant research, a Figma prototype, formal WCAG contrast audit, and device-based usability testing have not been completed or claimed.
 
-The [UI Design System and Developer Handoff](documentation/ui-design-specification.md) specifies this app’s pages, color and typography tokens, spacing, responsive grid, component variants, interaction states, Figma workspace organization, and implementation handoff. It is based on the actual single-page Flask interface and includes the local sign-in/setup gate; no dashboard or database screens are assumed.
+The [UI Design System and Developer Handoff](documentation/ui-design-specification.md) documents the current React interface, color tokens, responsive layout, component states, accessibility expectations, and design-tool handoff. Figma is recommended, but no Figma project is included.
 
-The [UX Validation Report](documentation/ux-validation-report.md) records the existing test-suite and Flask route smoke-check results, selected contrast calculations, the focus-ring fix, and the validation work still blocked by unavailable browser/model/user sessions. It does not claim participant testing or complete WCAG validation.
+The [UX Validation Report](documentation/ux-validation-report.md) separates the current Playwright/axe setup from tests and manual review that have not yet been run.
 
 ## Repository structure
 
@@ -268,9 +274,11 @@ The [UX Validation Report](documentation/ux-validation-report.md) records the ex
 │   └── supplementary-materials/
 ├── kaggle/                  GPU notebook and training instructions
 ├── scripts/                 Additional paper statistics
-│   └── migrate_local_db.py  Apply pending local SQLite migrations
-+-- backend/                 Private Flask API and inference service (separate repository)
-+-- database/                Private SQLite access and schema migrations (separate repository)
+│   ├── migrate_database.py  Apply pending PostgreSQL Alembic migrations
+│   ├── migrate_sqlite_history_to_postgres.py  Import existing private SQLite history
+│   └── backup_postgres_db.py Create and verify a PostgreSQL backup
++-- backend/                 Private FastAPI service and inference adapter (separate repository)
++-- database/                Private SQLAlchemy models and Alembic migrations (separate repository)
 ├── src/knee_oa_xai/         Research, training, evaluation, and XAI code
 +-- tests/                   Public research tests
 ├── requirements.txt         Full research dependencies
@@ -311,17 +319,20 @@ git clone https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_da
 
 Obtain a compatible checkpoint only from an authorized source and configure it locally using `KOA_WEIGHTS` (see below).
 
-### Run the Flask demo
+### Run the local full-stack app
 
-On Windows, run `START_APP.bat`. With the virtual environment already set up, you can also start the app directly:
+On Windows, run `START_APP.bat`. It starts PostgreSQL through Docker Compose, the React/Vite frontend, and FastAPI. For manual startup, copy `.env.example` to `.env` and configure the auth values and model path. Keep the API command running in terminal 1, then run the frontend commands from terminal 2:
 
 ```powershell
-.\.venv\Scripts\python.exe backend\server.py
+docker compose up -d postgres
+.\.venv\Scripts\python.exe -m uvicorn backend.server:app --reload --host 127.0.0.1 --port 8000
+npm --prefix frontend install
+npm --prefix frontend run dev
 ```
 
-On macOS/Linux, run `.venv/bin/python backend/server.py` from the repository root.
+On macOS/Linux, use the equivalent `.venv/bin/python -m uvicorn backend.server:app --reload --host 127.0.0.1 --port 8000` and `npm --prefix frontend run dev` commands.
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and sign in with the researcher account configured in `.env`. The app accepts a supported knee X-ray and returns the five KL probabilities, the KL2-or-higher probability, and a Grad-CAM overlay. Authentication setup commands and API details are in the [backend development guide](documentation/backend-development.md).
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and sign in with the researcher account configured in `.env`. The app accepts a supported knee X-ray and returns the five KL probabilities, the KL2-or-higher probability, and a Grad-CAM overlay. Authentication setup commands and API details are in the [backend development guide](documentation/backend-development.md).
 
 For a user-facing walkthrough of upload, result interpretation, local history, sign-out, and common setup messages, see the [User Guide](documentation/user-guide.md). Developers can use the [API Integration reference](documentation/api-integration.md) for request examples and error responses.
 
@@ -329,13 +340,13 @@ The default checkpoint path is `app/weights/best.pt`, which is intentionally exc
 
 ```powershell
 $env:KOA_WEIGHTS = "C:\path\to\authorized\best.pt"
-.\.venv\Scripts\python.exe backend\server.py
+.\.venv\Scripts\python.exe -m uvicorn backend.server:app --host 127.0.0.1 --port 8000
 ```
 
 On macOS/Linux:
 
 ```text
-KOA_WEIGHTS=/path/to/authorized/best.pt .venv/bin/python backend/server.py
+KOA_WEIGHTS=/path/to/authorized/best.pt .venv/bin/python -m uvicorn backend.server:app --host 127.0.0.1 --port 8000
 ```
 
 Keep `.env` private; it is ignored by Git. Without configured sign-in, the page shows setup guidance and prediction routes remain locked. Without a checkpoint, the signed-in page shows that predictions are unavailable.
@@ -379,7 +390,7 @@ Future work could include independent multi-site validation, calibration and sub
 
 See the [project documentation index](documentation/README.md) for the supplied thesis, manuscript, and reviewer-response files, plus links to planning documents. The [requirements analysis and project plan](documentation/requirements-analysis.md) records the project purpose, scope, features, schedule, team roles, risks, and technology budget. The [system architecture design](documentation/system-architecture.md) explains the frontend, backend, storage, API, and research pipeline.
 
-The four architecture diagrams in this README show the current frontend, backend, storage, and API flows separately. The detailed architecture document includes component responsibilities, data flows, current limitations, security considerations, and future options. The local SQLite store keeps prediction summaries; it does not store uploaded X-rays or filenames.
+The architecture diagrams in this README show the current frontend, backend, storage, and API flows. The detailed architecture document includes component responsibilities, data flows, current limits, and security considerations. PostgreSQL keeps prediction summaries; it does not store uploaded X-rays or filenames.
 
 ## Academic and medical-use disclaimer
 

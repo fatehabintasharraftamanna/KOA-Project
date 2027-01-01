@@ -12,7 +12,7 @@ The project is intended to make the research workflow easier to reproduce, inspe
 | --- | --- |
 | Academic researchers and students | Prepare authorized datasets, train and evaluate models, compare experiments, and reproduce reported workflows. |
 | Supervisors, reviewers, and research collaborators | Understand the project scope, inspect methods and outputs, and access the thesis and manuscript versions in the documentation index. |
-| Developers demonstrating the local prototype | Run the Flask interface with a compatible, authorized model checkpoint and inspect predictions and Grad-CAM visualizations. |
+| Developers demonstrating the local prototype | Run the React + FastAPI interface with a compatible, authorized model checkpoint and inspect predictions and Grad-CAM visualizations. |
 
 Patients and clinicians are not intended users of the predictions for care. The available implementation is a research prototype and has not been established as clinically validated.
 
@@ -32,7 +32,7 @@ Patients and clinicians are not intended users of the predictions for care. The 
 - Dataset integrity checks and documented dataset setup expectations.
 - Training and evaluation of the supported CNN and Transformer backbones and learning objectives.
 - Metric aggregation and explainability workflows, including Grad-CAM and optional ROI analyses when reviewed annotations are available.
-- An optional local Flask application for image inference with a compatible checkpoint.
+- A local React + TypeScript interface and FastAPI service for image inference with a compatible checkpoint.
 - Public indexing of the supplied thesis, manuscript, and reviewer-response files.
 
 ### Out of scope
@@ -49,13 +49,13 @@ Patients and clinicians are not intended users of the predictions for care. The 
 | FR-01 | The research workflow shall support five ordered KL classes, KL0 through KL4. | Implemented in project configuration and documentation. |
 | FR-02 | The research code shall support the documented model backbones and training objectives so experiments can be compared. | Implemented in the training and model code. |
 | FR-03 | The project shall provide dataset integrity, evaluation, aggregation, and explainability workflows. | Implemented as research scripts and modules. |
-| FR-04 | The local application shall report whether a compatible checkpoint is available. | Implemented by the `/status` endpoint and interface. |
-| FR-05 | When a compatible checkpoint is available, the local application shall accept up to 10 JPG or PNG images and return the five class probabilities, the predicted grade, the KL2-or-higher probability, and a Grad-CAM heatmap. | Implemented by the current interface and `/predict` endpoint. |
+| FR-04 | The local application shall report whether a compatible checkpoint is available. | Implemented by the `/api/status` endpoint and interface. |
+| FR-05 | When a compatible checkpoint is available, the local application shall accept up to 10 JPG or PNG images and return the five class probabilities, the predicted grade, the KL2-or-higher probability, and a Grad-CAM heatmap. | Implemented by the current React interface and `/api/predict` endpoint. |
 | FR-06 | The result interface shall let a user inspect per-image details and save a printable report. | Implemented in the current interface. |
 | FR-07 | The repository shall provide an index linking to the supplied thesis, manuscript, and response-to-reviewers files while preserving their source filenames. | Implemented in `documentation/README.md`. |
-| FR-08 | The local analysis API shall require a locally configured researcher account with an explicit `analyze` permission. | Implemented with signed Flask sessions; account values stay in ignored `.env`. |
+| FR-08 | The local analysis API shall require a locally configured researcher account with an explicit `analyze` permission. | Implemented with signed FastAPI sessions; account values stay in ignored `.env`. |
 | FR-09 | The server shall reject unsupported, oversized, malformed, or unbounded image uploads and remove temporary upload files after inference. | Implemented with a request limit, extension/MIME checks, Pillow validation, and cleanup. |
-| FR-10 | The local app shall store and expose prediction summaries by analysis batch without persisting uploaded images or filenames. | Implemented using private SQLite, versioned SQL migrations, and authenticated history endpoints. |
+| FR-10 | The local app shall store and expose prediction summaries by analysis batch without persisting uploaded images or filenames. | Implemented using private PostgreSQL, SQLAlchemy, Alembic migrations, and authenticated history endpoints. |
 
 ## 6. Quality requirements
 
@@ -73,7 +73,7 @@ Patients and clinicians are not intended users of the predictions for care. The 
 - Source datasets are not included. Users need authorized access and must provide data in the documented layout.
 - Model weights are not included. Local prediction requires a compatible checkpoint configured through `KOA_WEIGHTS` or the default application path.
 - Training and full research workflows may require GPU-backed compute and the research dependencies.
-- The optional inference interface runs through the local Flask application and uses the configured model checkpoint.
+- The inference interface runs through the local FastAPI application and uses the configured model checkpoint.
 - X-ray files accepted by the current interface are JPG and PNG, with a maximum of 10 images per request batch.
 - The repository has no declared software license. Public visibility does not grant reuse rights beyond any applicable permissions.
 
@@ -91,7 +91,7 @@ The current project scope is considered represented when:
 
 1. A researcher can find setup guidance, the expected dataset structure, and the research entry points in the repository.
 2. With an authorized dataset and suitable dependencies, the documented training and evaluation workflows can be run and their metrics inspected.
-3. With a compatible local checkpoint, the Flask app reports readiness, accepts supported images, and presents prediction probabilities and Grad-CAM explanations.
+3. With a compatible local checkpoint, the FastAPI app reports readiness, accepts supported images, and presents prediction probabilities and Grad-CAM explanations.
 4. Without a checkpoint, the app clearly reports that prediction is unavailable.
 5. The public documentation index links to all supplied thesis and manuscript files, and the repository communicates the research-only limitation.
 
@@ -118,8 +118,8 @@ This section records the additional capabilities found by reviewing the project 
 | External evaluation | Evaluates a selected model on another labeled KL dataset and reports classification and ordinal metrics. It is an explicit workflow and does not establish broad clinical generalization. |
 | Explainability | Generates Grad-CAM, Grad-CAM++, Score-CAM, and LIME maps; measures deletion and insertion AUC; compares maps; checks weight randomization; and summarizes results by prediction correctness and grade. |
 | ROI analysis | Can sample test images for manual joint-space boxes and, when annotations are filled in, calculate overlap, pointing, and energy-in-ROI measures against random and center baselines. |
-| Local inference interface | Flask serves the static interface, reports checkpoint presence, accepts one image per prediction request, and returns probabilities, predicted grade, inversion status, processed image, and heatmap. The browser can queue up to 10 JPG/PNG images and shows details and a printable report. |
-| Automated tests | Existing focused tests cover metric calculations, task mappings, basic image scanning and preprocessing, and class weighting. The repository does not currently show focused Flask API or browser interaction tests. |
+| Local inference interface | React/Vite serves the browser UI; FastAPI reports checkpoint presence, accepts one image per prediction request, and returns probabilities, predicted grade, inversion status, processed image, and Grad-CAM image. The browser can queue up to 10 JPG/PNG images. |
+| Automated tests | pytest/HTTPX cover Python and API/database boundaries; Playwright/axe-core cover selected browser and accessibility behavior. These checks are configured but have not yet been run after the stack migration. |
 | Academic materials | Public index links to the supplied thesis versions, manuscript variants, and reviewer response. The names `v4 (1)` and `Manuscript_Blinded (1)` are byte-identical copies of their matching unsuffixed files. |
 
 ## 12. Additional functional requirements represented by the code
@@ -136,7 +136,7 @@ These requirements make the existing project inventory more complete. They descr
 | FR-13 | Researchers shall be able to compare runs statistically and export summary tables and confusion-matrix figures. | Implemented in `metrics.py` and `aggregate.py`. |
 | FR-14 | Researchers shall be able to evaluate a selected model on a separate labeled KL dataset. | Implemented in `external.py`. |
 | FR-15 | ROI localization metrics shall only be produced when reviewed ROI annotations are available. | Implemented as a conditional XAI workflow. |
-| FR-16 | The local interface shall allow a user to change heatmap opacity, select result details, and print a report for completed predictions. | Implemented in `app/static/index.html`. |
+| FR-16 | The local interface shall allow a user to change heatmap opacity, select result details, and print a report for completed predictions. | Historical static-page behavior; these controls have not yet been ported to the React interface. |
 
 ## 13. Requirements gaps and candidate additions
 
@@ -148,7 +148,7 @@ The items below are possible additions identified during analysis. They are not 
 | --- | --- | --- |
 | C-01 | Extend backend checks to cover real checkpoint compatibility and inference behavior in an authorized model environment. | Route and permission behavior is tested with stub inference; no checkpoint is included in the repository. |
 | C-02 | Enforce the 10-image queue limit on a server-side batch endpoint if the API changes from one image per request to batch submission. | Current requests contain one image each; the browser enforces the queue limit. |
-| C-03 | Add a checkpoint compatibility check that verifies expected architecture, head type, class count, and model version before serving predictions. | `/status` currently checks whether a file exists, not whether it can be loaded by the configured model. |
+| C-03 | Add a checkpoint compatibility check that verifies expected architecture, head type, class count, and model version before serving predictions. | `/api/status` currently checks whether a file exists, not whether it can be loaded by the configured model. |
 | C-04 | Record a run manifest containing code revision, dependency versions, dataset fingerprint, preprocessing options, task mapping, model/loss, seed, and hardware. | Current metrics store CLI configuration, but a fuller manifest would make results easier to reproduce across environments and data revisions. |
 | C-05 | Add API and end-to-end checks for app launch, upload, progress, partial failures, result display, and report printing. | Existing tests focus on research utilities and do not verify the complete user workflow. |
 | C-06 | Document how dataset splits are created and verify patient- or study-level separation when identifiers are available. | The scanner consumes pre-existing splits. It cannot establish subject-level leakage prevention from folder labels alone. |
@@ -184,7 +184,7 @@ The items below are possible additions identified during analysis. They are not 
 | Metrics and aggregation | `src/knee_oa_xai/metrics.py`, `aggregate.py` | FR-03, FR-12, FR-13 |
 | External evaluation | `src/knee_oa_xai/external.py` | FR-14 |
 | Explainability and ROI | `src/knee_oa_xai/xai.py`, `roi_tools.py` | FR-03, FR-15 |
-| Local inference service and interface | `backend/server.py`, `backend/inference.py`, `app/static/index.html` | FR-04 through FR-06, FR-16 |
+| Local inference service and interface | `backend/server.py`, `backend/inference.py`, `frontend/src/App.tsx` | FR-04 through FR-06; FR-16 remains outstanding |
 | Project and academic documentation | `README.md`, `kaggle/`, `documentation/`, `scripts/paper_extra_stats.py` | FR-07, QR-01, QR-05 |
 | Test coverage | `tests/test_core.py` | Existing metric, data, mapping, and weighting checks |
 
@@ -226,7 +226,7 @@ Success is measured by completion of the milestone acceptance gates in Section 1
 | --- | --- | --- | --- |
 | Research baseline | Establish the trustworthy experimental basis. | Dataset provenance and integrity checks, documented split level, preprocessing, default experiment grid, reproducible run configuration, metrics, confidence intervals, and comparisons. | Public raw images, unsupported claims of patient-level separation, and clinical decision use. |
 | Research evaluation | Check performance and explanations. | Internal test evaluation, independent labeled-dataset evaluation where available, error analysis, XAI methods, ROI analysis when reviewed labels exist, and limitations. | General claims of broad hospital or population generalization without supporting data. |
-| Local demo | Make a research checkpoint easier to inspect. | Local Flask service, image validation, checkpoint compatibility, probabilities, predicted KL grade, Grad-CAM view, status/errors, and printable output. | Hosted multi-user service, patient record integration, diagnosis, or treatment advice. |
+| Local demo | Make a research checkpoint easier to inspect. | React interface, FastAPI service, image validation, checkpoint availability, probabilities, predicted KL grade, Grad-CAM view, status/errors, and PostgreSQL history. | Hosted multi-user service, patient record integration, diagnosis, or treatment advice. |
 | Public research package | Make the project understandable and reproducible. | Setup guide, data-use and environment notes, method/result documentation, manuscript and thesis index, requirements traceability, and versioned release notes. | Redistribution of datasets, unapproved checkpoints, or unreviewed patient-level outputs. |
 
 Calibration, uncertainty-based abstention, PDF mirrors, structured exports, formal accessibility conformance, multi-user account management, and hosted deployment remain candidate additions. They need a scope decision before implementation. A single configured local researcher login is implemented for the browser analysis interface.
@@ -268,7 +268,7 @@ Workstreams can overlap when they do not depend on an unfinished gate. Model tra
 | ML and data engineer | Owns dataset processing, model runs, metrics, experiment manifests, XAI workflows, and technical fixes. | 35–55 person-days |
 | Data steward | Records dataset provenance, access rights, split identifiers, data handling, and approved output sharing. May be combined with research lead if qualified. | 5–10 person-days |
 | Domain reviewer | Reviews KL grading context, inclusion/exclusion decisions, and ROI annotation guidance where available. This role does not imply clinical use of model predictions. | 4–10 person-days |
-| App and QA engineer | Reviews Flask/API behavior, input validation, usability, accessibility, and automated integration coverage. | 10–18 person-days |
+| App and QA engineer | Reviews React/FastAPI behavior, input validation, usability, accessibility, and automated integration coverage. | 10–18 person-days |
 | Research editor / reproducibility reviewer | Checks manuscript methods and results against outputs and relevant reporting checklists. | 6–12 person-days |
 
 Planning total is approximately 82–141 person-days if roles are filled separately. In a student project, roles can overlap, and supervisor/domain-review effort may be in-kind. The estimate excludes journal review and major new data collection.
@@ -280,7 +280,7 @@ Planning total is approximately 82–141 person-days if roles are filled separat
 | Research language and environment | Python 3.11–3.13 recommended, virtual environment, pinned or recorded package versions | Reproducible scripts and notebooks. See the development setup guide for current compatibility notes. |
 | Training | PyTorch, torchvision, timm, NumPy, pandas, scikit-learn, SciPy | Dataset pipeline, model training, evaluation, and statistical comparisons. |
 | Image and explanation work | OpenCV, scikit-image, Matplotlib, pytorch-grad-cam, LIME | Preprocessing, integrity review, visual explanations, and figures. |
-| Inference service | Flask, local Python process, `KOA_WEIGHTS` configuration | Local prediction endpoint and health/readiness endpoint. |
+| Inference service | FastAPI, local Python process, `KOA_WEIGHTS` configuration | Local prediction endpoint and health/readiness endpoints. |
 | User interface | Static HTML, CSS, and JavaScript | Local image selection, result review, explanations, and print output. |
 | Experiment compute | Kaggle GPU as the no-cost first option where quota and availability permit; local GPU/CPU for suitable work; metered cloud GPU only as an approved fallback. | Training, XAI, and evaluation. |
 | Versioning and public documentation | Git/GitHub, Markdown, Word files retained as supplied | Code history, issue tracking, documentation, and public academic material index. |
