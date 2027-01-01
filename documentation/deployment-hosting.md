@@ -1,7 +1,7 @@
 # Deployment and Hosting Plan
 
 **Status:** Local Docker configuration is available; no hosted deployment has been created.  
-**Target:** Local multi-account researcher use, with hosting deferred until deployment gates pass.
+**Target:** Local multi-account researcher use plus a static GitHub Pages project showcase. Full hosted inference remains deferred until deployment gates pass.
 **Boundary:** Academic prototype only; not a medical device or clinical service.
 
 ## Local deployment
@@ -12,7 +12,7 @@ Before starting, clone the private `backend/` and `database/` repositories, copy
 
 ## Hosted deployment gate
 
-The local setup is not approved for public or clinical use. Before any network exposure, an owner must define institutional access policy, data governance and retention, secret management, monitoring and backup operators, incident response, and approved hosting. Verify the exact Python/PyTorch platform and checkpoint compatibility on the target host.
+The static GitHub Pages showcase is informational only. It does not provide authentication, uploads, inference, or history. The local full-stack setup is not approved for public or clinical use. Before any network exposure, an owner must define institutional access policy, data governance and retention, secret management, monitoring and backup operators, incident response, and approved hosting. Verify the exact Python/PyTorch platform and checkpoint compatibility on the target host.
 
 Required work before hosting includes:
 

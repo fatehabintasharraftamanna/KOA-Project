@@ -1,17 +1,24 @@
-﻿<p align="center">
+<p align="center">
   <img src="assets/project-banner.svg" alt="Knee Osteoarthritis Grading: explainable deep learning research project" width="100%">
 </p>
 
 <p align="center">
   <strong>Research code and reproducible experiment outputs for five-class knee osteoarthritis grading from X-ray images.</strong><br>
-  CNN and Transformer comparison · Ordinal-learning objectives · Explainable AI
+  CNN and Transformer comparison � Ordinal-learning objectives � Explainable AI
 </p>
 
 > **Academic research prototype only.** This project is not a medical device. Its output is not a diagnosis and must not be used to guide treatment or clinical decisions.
 
+
+## Live project website
+
+**Public research showcase:** [Open the website](https://fatehabintasharraftamanna.github.io/KOA_Project_team_fixed/)
+
+The GitHub Pages site is a static showcase for the project, methodology, reported held-out metrics, team, and research disclaimer. Sign-in, X-ray upload, inference, Grad-CAM generation, and saved analysis history require the local FastAPI + PostgreSQL stack described below; the public showcase does not accept or upload X-ray images. The Pages deployment workflow is [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+
 ## Project overview
 
-This project contains Python code for five-class Kellgren–Lawrence (KL0–KL4) knee-radiograph research, plus a local full-stack inference interface. The research and model layer uses Python/PyTorch; the browser UI uses React and TypeScript; the API uses FastAPI; and account/history data uses SQLAlchemy/Alembic with SQLite for lightweight local development or PostgreSQL for hosted deployments.
+This project contains Python code for five-class Kellgren�Lawrence (KL0�KL4) knee-radiograph research, plus a local full-stack inference interface. The research and model layer uses Python/PyTorch; the browser UI uses React and TypeScript; the API uses FastAPI; and account/history data uses SQLAlchemy/Alembic with SQLite for lightweight local development or PostgreSQL for hosted deployments.
 
 The source dataset, trained model weights, image-level outputs, and generated research results are not included in this public snapshot. The thesis and manuscript files supplied for public access are indexed in the [academic documentation](documentation/README.md). Dataset setup notes are in the [Kaggle guide](kaggle/KAGGLE_STEPS.md).
 
@@ -35,11 +42,11 @@ The planning document describes integration and completion of the existing resea
 
 | Planning area | Current planning basis |
 | --- | --- |
-| Schedule | 16 working weeks: governance and data baseline (weeks 1–4), experiments (5–8), evaluation and explanations (9–12), app QA (13–14), reporting and release (15–16). |
+| Schedule | 16 working weeks: governance and data baseline (weeks 1�4), experiments (5�8), evaluation and explanations (9�12), app QA (13�14), reporting and release (15�16). |
 | Gates | M0 governance; M1 data baseline; M2 reproducible baseline; M3 experiment comparison; M4 generalization and explanations; M5 local app verification; M6 research package. |
 | Team | Supervisor/sponsor, research lead, ML/data engineer, data steward, domain reviewer, app/QA engineer, and research editor/reproducibility reviewer. Roles may overlap. |
-| Effort | Approximately 82–141 person-days if roles are staffed separately. This excludes journal review and major new data collection. |
-| Technology budget | USD 0 baseline assuming existing equipment and enough no-cost compute quota. A planning example for 100–300 paid T4 GPU-hours is USD 35–105 for GPU attachment only; machine, storage, network, region, and tax costs are extra. |
+| Effort | Approximately 82�141 person-days if roles are staffed separately. This excludes journal review and major new data collection. |
+| Technology budget | USD 0 baseline assuming existing equipment and enough no-cost compute quota. A planning example for 100�300 paid T4 GPU-hours is USD 35�105 for GPU attachment only; machine, storage, network, region, and tax costs are extra. |
 
 The timeline, milestones, risk register, technology plan, and budget assumptions are detailed in the [project plan](documentation/requirements-analysis.md#16-overall-project-plan).
 
@@ -142,7 +149,7 @@ flowchart LR
     GitHub -.-> Results
 ```
 
-The SQLAlchemy models, Alembic migrations, and PostgreSQL history APIs are stored in the private database repository. Local database backups remain private and ignored. The app stores minimized prediction summaries only, not radiographs or original filenames.
+The SQLAlchemy models, Alembic migrations, and PostgreSQL history APIs are stored in the separate database repository. See [backend architecture](https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_backend/blob/main/ARCHITECTURE.md) and [database architecture](https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_database/blob/main/ARCHITECTURE.md) for the folder-level diagrams. Local database backups remain private and ignored. The app stores minimized prediction summaries only, not radiographs or original filenames.
 
 ### API architecture
 
@@ -190,7 +197,7 @@ Missing image fields return `400`; oversized or unsupported uploads return `413`
 
 ## Technologies
 
-- **Python 3.11–3.13 (recommended)**, **PyTorch**, **torchvision**, and **timm**
+- **Python 3.11�3.13 (recommended)**, **PyTorch**, **torchvision**, and **timm**
 - **NumPy**, **pandas**, **SciPy**, **scikit-learn**, **scikit-image**, **OpenCV**, and **Matplotlib**
 - **pytorch-grad-cam** and **LIME**
 - **FastAPI + Pydantic** for the local API; **React + TypeScript + Vite** for the browser UI
@@ -204,7 +211,7 @@ Python dependencies are maintained in [`requirements.txt`](requirements.txt), [`
 
 The [Development Environment Setup guide](documentation/development-environment-setup.md) covers GitHub cloning and branches, Python and Node setup, Docker Compose PostgreSQL, `.env` account/model/database configuration, migrations, tests, and project structure. `.env.example` is the tracked template; the real `.env`, database volume, datasets, checkpoints, and generated results are excluded from Git.
 
-The [Deployment and Hosting Plan](documentation/deployment-hosting.md) documents the current Docker-based local setup and the additional security gates for any hosted service. No domain or hosted service is configured; public deployment remains gated on runtime and security review.
+The [Deployment and Hosting Plan](documentation/deployment-hosting.md) documents the Docker-based local setup and the separate static GitHub Pages showcase. Full hosted inference remains gated on deployment-grade runtime, privacy, and security review.
 
 The [Monitoring and Maintenance guide](documentation/monitoring-maintenance.md) documents `/api/healthz` and `/api/readyz`, PostgreSQL backup/restore procedure, update and bug-fix workflow, and current operational limits.
 
@@ -218,7 +225,7 @@ The project now uses the adopted stack described in the [Technology Stack Select
 | Backend | Python + FastAPI + Pydantic + OpenCV/PyTorch | Python API and inference stay in one process. |
 | Database | PostgreSQL + SQLAlchemy + Alembic | Relational prediction summaries and versioned migrations. |
 
-Figma/FigJam remain design tools and are not code dependencies. The broader [requirements analysis and project plan](documentation/requirements-analysis.md) also records the project’s research technology and compute plan.
+Figma/FigJam remain design tools and are not code dependencies. The broader [requirements analysis and project plan](documentation/requirements-analysis.md) also records the project�s research technology and compute plan.
 
 ## Model architectures
 
@@ -232,7 +239,7 @@ The research code constructs these backbones through `timm`:
 | CNN | ConvNeXt-Tiny | Modernized convolutional network |
 | Transformer | Swin-T | Hierarchical vision Transformer using shifted-window attention |
 
-The task uses 224 × 224 preprocessed grayscale radiographs replicated across three channels and ImageNet-style normalization. Training preprocessing includes percentile clipping and CLAHE; see [`data.py`](src/knee_oa_xai/data.py) and [`train.py`](src/knee_oa_xai/train.py).
+The task uses 224 � 224 preprocessed grayscale radiographs replicated across three channels and ImageNet-style normalization. Training preprocessing includes percentile clipping and CLAHE; see [`data.py`](src/knee_oa_xai/data.py) and [`train.py`](src/knee_oa_xai/train.py).
 
 The loss implementations include cross-entropy, class-weighted cross-entropy, Chen ordinal loss, CORAL, and Gaussian soft labels. The experiment entry point is [`run_all.py`](src/knee_oa_xai/run_all.py).
 
@@ -254,53 +261,53 @@ The [UX Validation Report](documentation/ux-validation-report.md) records the pa
 
 ```text
 .
-├── .vscode/                 VS Code settings, launch profiles, extension suggestions
+??? .vscode/                 VS Code settings, launch profiles, extension suggestions
 +-- app/                     Public static UI assets
-├── assets/                  Original README project banner
-├── datasets/                Local dataset location; source images are not included
-├── documentation/           Planning, architecture, thesis, and manuscript files
-│   ├── README.md             Index of supplied academic documents
-│   ├── requirements-analysis.md
-│   ├── system-architecture.md
-│   ├── technology-stack-selection.md
-│   ├── ui-ux-design.md
-│   ├── ui-design-specification.md
-│   ├── development-environment-setup.md
-│   ├── ux-validation-report.md
-│   ├── thesis/
-│   ├── research-papers/
-│   ├── course-syllabus/
-│   ├── references/
-│   └── supplementary-materials/
-├── kaggle/                  GPU notebook and training instructions
-├── scripts/                 Additional paper statistics
-│   ├── migrate_database.py  Apply pending PostgreSQL Alembic migrations
-│   ├── migrate_sqlite_history_to_postgres.py  Import existing private SQLite history
-│   └── backup_postgres_db.py Create and verify a PostgreSQL backup
+??? assets/                  Original README project banner
+??? datasets/                Local dataset location; source images are not included
+??? documentation/           Planning, architecture, thesis, and manuscript files
+?   ??? README.md             Index of supplied academic documents
+?   ??? requirements-analysis.md
+?   ??? system-architecture.md
+?   ??? technology-stack-selection.md
+?   ??? ui-ux-design.md
+?   ??? ui-design-specification.md
+?   ??? development-environment-setup.md
+?   ??? ux-validation-report.md
+?   ??? thesis/
+?   ??? research-papers/
+?   ??? course-syllabus/
+?   ??? references/
+?   ??? supplementary-materials/
+??? kaggle/                  GPU notebook and training instructions
+??? scripts/                 Additional paper statistics
+?   ??? migrate_database.py  Apply pending PostgreSQL Alembic migrations
+?   ??? migrate_sqlite_history_to_postgres.py  Import existing private SQLite history
+?   ??? backup_postgres_db.py Create and verify a PostgreSQL backup
 +-- backend/                 Private FastAPI service and inference adapter (separate repository)
 +-- database/                Private SQLAlchemy models and Alembic migrations (separate repository)
-├── src/knee_oa_xai/         Research, training, evaluation, and XAI code
+??? src/knee_oa_xai/         Research, training, evaluation, and XAI code
 +-- tests/                   Public research tests
-├── requirements.txt         Full research dependencies
-├── requirements-research.txt Research dependency subset
-├── requirements-app.txt     Demo application dependencies
-├── requirements-dev.txt     Full dependencies plus pytest
-├── .env.example             Local checkpoint path template
-└── START_APP.bat            Windows demo launcher
+??? requirements.txt         Full research dependencies
+??? requirements-research.txt Research dependency subset
+??? requirements-app.txt     Demo application dependencies
+??? requirements-dev.txt     Full dependencies plus pytest
+??? .env.example             Local checkpoint path template
+??? START_APP.bat            Windows demo launcher
 ```
 
 The dataset is not stored in this repository. Expected layout:
 
 ```text
 <dataset>/
-├── train/{0,1,2,3,4}/
-├── val/{0,1,2,3,4}/
-└── test/{0,1,2,3,4}/
+??? train/{0,1,2,3,4}/
+??? val/{0,1,2,3,4}/
+??? test/{0,1,2,3,4}/
 ```
 
 ## Installation and execution
 
-Use Python 3.11–3.13 for the documented setup. From the repository root on Windows:
+Use Python 3.11�3.13 for the documented setup. From the repository root on Windows:
 
 ```powershell
 py -3.13 -m venv .venv
@@ -405,3 +412,8 @@ Issues and pull requests may be used for corrections or improvements. Please inc
 ## License
 
 No license is currently specified for this repository. Public availability should not be taken as permission to reuse or redistribute its code, documents, or model weights; confirm applicable rights with the project owners.
+
+## Open the project website
+
+[Open the KOA project website](https://fatehabintasharraftamanna.github.io/KOA_Project_team_fixed/)
+
