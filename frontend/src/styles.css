@@ -125,3 +125,17 @@
 .public-advisor-photo{width:56px;height:62px;object-fit:cover;object-position:center 35%;border-radius:8px;background:#e0f2fe}
 .public-advisors article>div{display:grid;gap:5px}
 @media(max-width:480px){.advisor-card{align-items:flex-start;gap:10px;padding:12px}.advisor-photo{width:70px;height:88px}.advisor-copy h4{font-size:13px}.university-logo{width:54px;height:42px}}
+
+.advisor-copy>p+p{margin-top:3px}
+.member-card{min-height:230px}
+.member-contact{display:grid;gap:8px;margin:10px 0 0;padding-top:9px;border-top:1px solid #e2e8f0}
+.member-contact>div{display:grid;gap:1px;min-width:0}
+.member-contact dt{color:#64748b;font-size:9px;font-weight:750;text-transform:uppercase;letter-spacing:.06em}
+.member-contact dd{margin:0;color:#1e293b;font-size:10px;overflow-wrap:anywhere}
+.member-contact a,.public-member-email{color:#1d4ed8;text-decoration:none;overflow-wrap:anywhere}
+.member-contact a:hover,.public-member-email:hover{text-decoration:underline}
+.public-advisors article>div>span{color:#64748b;font-size:10px}
+.public-members article{min-height:185px}
+.public-member-detail{color:#475569;font-size:10px}
+.public-member-email{font-size:10px}
+@media(max-width:480px){.member-card{min-height:0}.member-contact dd,.public-member-email{font-size:9px}.public-members article{min-height:180px}}
