@@ -3,3 +3,4 @@ site/** linguist-documentation
 *.html linguist-language=HTML linguist-detectable=true
 *.tsx linguist-language=TypeScript
 frontend/index.html linguist-language=HTML linguist-detectable=true -linguist-vendored -linguist-documentation -linguist-generated
+*.html linguist-detectable=true
