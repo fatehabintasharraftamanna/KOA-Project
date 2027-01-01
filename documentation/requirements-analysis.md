@@ -119,7 +119,7 @@ This section records the additional capabilities found by reviewing the project 
 | Explainability | Generates Grad-CAM, Grad-CAM++, Score-CAM, and LIME maps; measures deletion and insertion AUC; compares maps; checks weight randomization; and summarizes results by prediction correctness and grade. |
 | ROI analysis | Can sample test images for manual joint-space boxes and, when annotations are filled in, calculate overlap, pointing, and energy-in-ROI measures against random and center baselines. |
 | Local inference interface | React/Vite serves the browser UI; FastAPI reports checkpoint presence, accepts one image per prediction request, and returns probabilities, predicted grade, inversion status, processed image, and Grad-CAM image. The browser can queue up to 10 JPG/PNG images. |
-| Automated tests | pytest/HTTPX cover Python and API/database boundaries; Playwright/axe-core cover selected browser and accessibility behavior. These checks are configured but have not yet been run after the stack migration. |
+| Automated tests | pytest/HTTPX cover Python and API/database boundaries; Playwright/axe-core cover selected browser and accessibility behavior. Current run: 18 Python tests and 1 browser accessibility test passed. |
 | Academic materials | Public index links to the supplied thesis versions, manuscript variants, and reviewer response. The names `v4 (1)` and `Manuscript_Blinded (1)` are byte-identical copies of their matching unsuffixed files. |
 
 ## 12. Additional functional requirements represented by the code

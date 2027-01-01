@@ -248,7 +248,7 @@ The [UI/UX Design Review and Improvement Record](documentation/ui-ux-design.md) 
 
 The [UI Design System and Developer Handoff](documentation/ui-design-specification.md) documents the current React interface, color tokens, responsive layout, component states, accessibility expectations, and design-tool handoff. Figma is recommended, but no Figma project is included.
 
-The [UX Validation Report](documentation/ux-validation-report.md) separates the current Playwright/axe setup from tests and manual review that have not yet been run.
+The [UX Validation Report](documentation/ux-validation-report.md) records the passing sign-in accessibility check and the remaining manual review.
 
 ## Repository structure
 

@@ -15,7 +15,7 @@
 
 ## Validation not yet completed
 
-No tests or production build have been run after the React/FastAPI/PostgreSQL migration. The prior Flask/SQLite test results do not validate this implementation. Playwright/axe is configured for the sign-in view; manual browser/screen-reader review, real checkpoint inference, load testing, dependency review, and PostgreSQL backup/restore validation remain pending.
+The React production build succeeds, the full Python suite passes (18 tests), and the Playwright/axe sign-in check passes (1 browser test). The authenticated local preview also verifies login, history access/deletion, and failure-state handling with a synthetic upload. Manual screen-reader review, real checkpoint inference, load testing, dependency security review, and PostgreSQL backup/restore validation remain pending.
 
 The app is intended for localhost research use. It is not approved for public network exposure or clinical use. Hosted deployment needs CSRF/Origin protection, shared rate limiting for multiple workers, approved TLS/access policy, secret management, encrypted storage/backups, monitoring, retention, and incident/rollback ownership.
 

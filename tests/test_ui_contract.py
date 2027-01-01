@@ -17,11 +17,11 @@ def test_frontend_entry_uses_react_typescript_and_responsive_page_root():
 def test_frontend_uses_typed_same_origin_api_and_accessible_states():
     app = (FRONTEND / "src" / "App.tsx").read_text(encoding="utf-8")
     client = (FRONTEND / "src" / "api.ts").read_text(encoding="utf-8")
-    assert '"/auth/status"' in app
-    assert '"/login"' in app
-    assert '"/readyz"' in app
-    assert '"/predict"' in app
-    assert '"/history?limit=20"' in app
+    assert "'/auth/status'" in app
+    assert "'/login'" in app
+    assert "'/readyz'" in app
+    assert "'/predict'" in app
+    assert "'/history?limit=20'" in app
     assert "aria-live" in app
     assert "credentials: 'same-origin'" in client
     assert "https://" not in client
