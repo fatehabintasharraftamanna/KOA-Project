@@ -11,7 +11,7 @@
 
 ## Project overview
 
-This project contains Python code for five-class Kellgren–Lawrence (KL0–KL4) knee-radiograph research, plus a local full-stack inference interface. The research and model layer uses Python/PyTorch; the browser UI uses React and TypeScript; the API uses FastAPI; and local history uses PostgreSQL through SQLAlchemy and Alembic.
+This project contains Python code for five-class Kellgren–Lawrence (KL0–KL4) knee-radiograph research, plus a local full-stack inference interface. The research and model layer uses Python/PyTorch; the browser UI uses React and TypeScript; the API uses FastAPI; and account/history data uses SQLAlchemy/Alembic with SQLite for lightweight local development or PostgreSQL for hosted deployments.
 
 The source dataset, trained model weights, image-level outputs, and generated research results are not included in this public snapshot. The thesis and manuscript files supplied for public access are indexed in the [academic documentation](documentation/README.md). Dataset setup notes are in the [Kaggle guide](kaggle/KAGGLE_STEPS.md).
 
@@ -24,7 +24,7 @@ The project supports academic study of five ordered KL grades, reproducible comp
 | In scope | Outside the current scope |
 | --- | --- |
 | Dataset integrity and preprocessing workflows; CNN and Transformer training; ordinal and standard objectives; evaluation, statistical comparisons, XAI, and conditional ROI analysis. | Diagnosis, treatment or triage advice; claims of clinical validation; distribution of source X-ray data or checkpoints; hosted multi-user clinical service. |
-| Local React + TypeScript interface and FastAPI inference service with a compatible, authorized checkpoint, including KL probabilities and Grad-CAM display. | External patient-record integration, public registration, or a production clinical deployment. |
+| Local React + TypeScript interface and FastAPI inference service with a compatible, authorized checkpoint, including KL probabilities and Grad-CAM display; separate researcher accounts and account-scoped history. | External patient-record integration or a production clinical deployment. |
 | Public indexing of supplied thesis, manuscript, and reviewer-response documents. | Inferring a submission chronology from filenames alone. |
 
 See the [requirements analysis](documentation/requirements-analysis.md) for the full feature inventory, current requirements, candidate additions, assumptions, and acceptance criteria.
@@ -49,7 +49,7 @@ The timeline, milestones, risk register, technology plan, and budget assumptions
 - Use standard and ordinal-learning losses implemented in the research code.
 - Run dataset integrity checks and model evaluation workflows.
 - Generate saliency explanations and optional ROI-localization analyses.
-- Run a local React/FastAPI inference interface when PostgreSQL and an authorized compatible checkpoint are configured.
+- Run a local React/FastAPI inference interface with individual researcher accounts and account-scoped history when a compatible checkpoint is configured.
 
 ## Testing and quality assurance
 
@@ -93,7 +93,7 @@ FastAPI handles local authentication, readiness, and prediction requests. A conf
 ```mermaid
 flowchart TD
     Browser[React browser UI] --> Routes[FastAPI routes<br/>backend/server.py]
-    Routes --> Auth[GET /api/auth/status, POST /api/login, /api/logout]
+    Routes --> Auth[Registration, login, logout, password change, admin user access]
     Routes --> Guard[Signed session and analyze permission]
     Guard --> Status[GET /api/status<br/>checkpoint path check]
     Guard --> Predict[POST /api/predict<br/>one validated image]
@@ -111,7 +111,7 @@ flowchart TD
 
 ### Database and storage architecture
 
-The local app uses PostgreSQL for private analysis history. It stores batch timestamps/status, model label, item order, predicted KL grade, five class probabilities, OA probability, and inversion status. It does not store the uploaded image, original filename, or password. Browser results stay in memory for the current page session; stored summaries can be read from the authenticated `/api/history` API and deleted by batch. Each uploaded image is temporarily written for inference and then deleted. The separate research workflow reads an authorized dataset and writes runs, checkpoints, metrics, and figures to a local `results/` directory.
+The app stores hashed account credentials and per-account analysis summaries in the configured database. History includes batch timestamps/status, model label, item order, predicted KL grade, five class probabilities, OA probability, and inversion status. It does not store uploaded image bytes or original filenames. Browser results stay in memory for the current page session; stored summaries can be read from the authenticated `/api/history` API and deleted by batch. Each uploaded image is temporarily written for inference and then deleted. The separate research workflow reads an authorized dataset and writes runs, checkpoints, metrics, and figures to a local `results/` directory.
 
 The FastAPI service and PostgreSQL implementation are maintained in separate private repositories: [backend](https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_backend) and [database](https://github.com/fatehabintasharraftamanna/KOA_Project_team_fixed_database). The matching local folders are ignored by this public repository. Users with access can clone both repositories into the project root before starting the local app. PostgreSQL runs through the root `docker-compose.yml` for local development; database files remain in a local Docker volume and are not committed.
 
@@ -152,7 +152,7 @@ The React browser and FastAPI server use same-origin `/api` JSON and multipart r
 | --- | --- | --- |
 | `GET /api/healthz` | Liveness probe. | Public minimal `{"status":"ok"}` response. |
 | `GET /api/readyz` | Readiness probe. | Public PostgreSQL query and checkpoint availability checks; returns `503` when either is unavailable. Does not load the model. |
-| `GET /api/auth/status`, `POST /api/login`, `POST /api/logout` | Check or change local sign-in state. | One configured researcher account; the login screen explains local setup when secrets are missing. |
+| `GET /api/auth/status`, `POST /api/register`, `POST /api/login`, `POST /api/logout`, `POST /api/account/password` | Create and manage individual researcher accounts and signed sessions. | Registration is controlled by `KOA_ALLOW_REGISTRATION`; bootstrap administrator credentials are configured locally. |
 | `POST /api/analysis-batches`, `POST /api/analysis-batches/<id>/complete` | Open and finalize one analysis batch. | Saves batch status and expected/failure counts without recording image names or image content. |
 | `GET /api/history`, `GET /api/history/summary`, `DELETE /api/history/<id>` | Read, aggregate, or delete local prediction summaries. | Session-protected; `GET` returns up to 100 batches, summary groups counts by KL grade, and `DELETE` removes a batch and its prediction rows. |
 | `GET /api/status` | Check checkpoint availability. | Requires a signed-in researcher and returns `{"ready": true/false}` based on whether the configured file exists. |
@@ -321,7 +321,7 @@ Obtain a compatible checkpoint only from an authorized source and configure it l
 
 ### Run the local full-stack app
 
-On Windows, run `START_APP.bat`. It starts PostgreSQL through Docker Compose, the React/Vite frontend, and FastAPI. For manual startup, copy `.env.example` to `.env` and configure the auth values and model path. Keep the API command running in terminal 1, then run the frontend commands from terminal 2:
+On Windows, run `START_APP.bat`. It starts PostgreSQL through Docker Compose, the React/Vite frontend, and FastAPI. For manual startup, copy `.env.example` to `.env`, set a bootstrap administrator password hash and a long session secret, enable registration for local researcher accounts, and set the model path. Keep the API command running in terminal 1, then run the frontend commands from terminal 2:
 
 ```powershell
 docker compose up -d postgres
@@ -332,7 +332,7 @@ npm --prefix frontend run dev
 
 On macOS/Linux, use the equivalent `.venv/bin/python -m uvicorn backend.server:app --reload --host 127.0.0.1 --port 8000` and `npm --prefix frontend run dev` commands.
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and sign in with the researcher account configured in `.env`. The app accepts a supported knee X-ray and returns the five KL probabilities, the KL2-or-higher probability, and a Grad-CAM overlay. Authentication setup commands and API details are in the [backend development guide](documentation/backend-development.md).
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and create a researcher account when local registration is enabled, or sign in with a configured account. Histories are scoped to each account. The app accepts a supported knee X-ray and returns the five KL probabilities, the KL2-or-higher probability, and a Grad-CAM overlay when the checkpoint runtime is available. Authentication setup commands and API details are in the [backend development guide](documentation/backend-development.md).
 
 For a user-facing walkthrough of upload, result interpretation, local history, sign-out, and common setup messages, see the [User Guide](documentation/user-guide.md). Developers can use the [API Integration reference](documentation/api-integration.md) for request examples and error responses.
 

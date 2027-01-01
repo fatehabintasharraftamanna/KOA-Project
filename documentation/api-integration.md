@@ -7,10 +7,13 @@ The React frontend calls the FastAPI backend through same-origin `/api` routes. 
 | Method and route | Access | Behavior |
 | --- | --- | --- |
 | `GET /api/healthz` | Public | Minimal liveness response `{ "status": "ok" }`. |
-| `GET /api/readyz` | Public | Checks database access and configured checkpoint availability. Returns `503` when a component is unavailable; does not load the model. |
+| `GET /api/readyz` | Public | Checks database access and loads the configured checkpoint/runtime once. Returns `503` when a component cannot start. |
 | `GET /api/auth/status` | Public | Returns whether local auth is configured and whether the current session is signed in. |
-| `POST /api/login` | Public | JSON `{ "username": "…", "password": "…" }`; returns signed researcher session or a JSON error. |
+| `POST /api/register` | Public, when enabled | Creates an individual researcher account and signs it in; username must be unique and password is 8+ characters. |
+| `POST /api/login` | Public | JSON `{ "username": "…", "password": "…" }`; returns a signed account session or a JSON error. |
 | `POST /api/logout` | Public | Clears the session. |
+| `POST /api/account/password` | Signed-in user | Checks the current password, changes it, and invalidates older sessions for the account. |
+| `GET /api/admin/users`, `POST /api/admin/users`, `PATCH /api/admin/users/{username}` | Bootstrap administrator | Lists accounts, creates researcher accounts, and enables or disables access. |
 | `GET /api/status` | Signed-in researcher | Reports checkpoint path availability and history support. |
 | `POST /api/analysis-batches` | Signed-in researcher | JSON `{ "expected_count": 1..10 }`; creates an owner-scoped history batch. |
 | `POST /api/predict` | Signed-in researcher | Multipart `image`, `batch_id`, and one-based `item_index`; returns KL probabilities, predicted grade, OA probability, processed image, and Grad-CAM output. |

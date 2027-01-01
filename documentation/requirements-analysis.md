@@ -83,7 +83,7 @@ This analysis uses the current repository, application behavior, and documentati
 
 - Dataset access, data-use permissions, and checkpoint provenance are handled by the researcher running the workflow.
 - The supplied document filenames are preserved as given. Their names alone are not used to infer a complete submission chronology.
-- The current local prototype now requires one `.env`-configured researcher account for the analysis API. Public registration, password recovery, additional roles, and multilingual UI are not included.
+- Researcher registration and account-scoped analysis history are implemented when `KOA_ALLOW_REGISTRATION` is enabled. A configured bootstrap administrator can view and disable accounts. Email-based password recovery and email verification need a mail provider and remain unimplemented. The local app is not yet approved for public hosting.
 
 ## 9. Acceptance criteria for the current project scope
 
@@ -169,7 +169,7 @@ The items below are possible additions identified during analysis. They are not 
 | --- | --- | --- |
 | C-12 | Add CSV or JSON export of per-image inference summaries and a downloadable heatmap image. | The current interface provides a printable report but no structured inference export. |
 | C-13 | Review the image-retention statement and upload limits when deployment or storage behavior changes. | Current docs describe temporary-file cleanup and the 20 MiB request limit; changes to persistence require an updated retention policy. |
-| C-14 | Add a hosted deployment or multi-user workflow only if a future user group and data-governance plan require it. | The current application binds to localhost and has one configured researcher account, without account management or a user database. |
+| C-14 | Add a hosted deployment only after user access and data-governance review. | Local multi-account research workflow is implemented; the deployment remains loopback-only and unhosted. |
 | C-15 | Add a Bengali interface or selectable language if intended users need it. | The current interface and technical documentation are in English; no language requirement has yet been confirmed. |
 | C-16 | Provide PDF reading copies of the supplied Word documents and link both formats from the index if direct browser viewing is important. | The current repository preserves the original DOCX files, and browser preview support can vary. |
 | C-17 | Audit the interface against an agreed accessibility target, including keyboard navigation, contrast, screen-reader announcements, and small-screen behavior. | The interface already includes several accessibility features, but no formal conformance audit is recorded. |
@@ -190,7 +190,7 @@ The items below are possible additions identified during analysis. They are not 
 
 ## 15. Prioritization guidance
 
-The current core is the research pipeline, reproducibility, accurate limitations, and authenticated local inference when an authorized checkpoint is available. Candidate additions C-01 through C-06 address the most direct gaps in reliability and experiment traceability. Calibration, uncertainty, expanded validation, and ROI annotation practice are research improvements. Hosted access, multi-user accounts, exports, and localization depend on a confirmed product audience and data-handling requirements.
+The current core is the research pipeline, reproducibility, accurate limitations, and authenticated local inference when an authorized checkpoint is available. Candidate additions C-01 through C-06 address the most direct gaps in reliability and experiment traceability. Calibration, uncertainty, expanded validation, and ROI annotation practice are research improvements. Hosted access, exports, email recovery, and localization depend on a confirmed product audience and data-handling requirements.
 
 No candidate in Section 13 should be treated as approved scope until it is selected in the next planning step.
 
@@ -229,7 +229,7 @@ Success is measured by completion of the milestone acceptance gates in Section 1
 | Local demo | Make a research checkpoint easier to inspect. | React interface, FastAPI service, image validation, checkpoint availability, probabilities, predicted KL grade, Grad-CAM view, status/errors, and PostgreSQL history. | Hosted multi-user service, patient record integration, diagnosis, or treatment advice. |
 | Public research package | Make the project understandable and reproducible. | Setup guide, data-use and environment notes, method/result documentation, manuscript and thesis index, requirements traceability, and versioned release notes. | Redistribution of datasets, unapproved checkpoints, or unreviewed patient-level outputs. |
 
-Calibration, uncertainty-based abstention, PDF mirrors, structured exports, formal accessibility conformance, multi-user account management, and hosted deployment remain candidate additions. They need a scope decision before implementation. A single configured local researcher login is implemented for the browser analysis interface.
+Calibration, uncertainty-based abstention, email recovery, structured exports, formal accessibility conformance, and hosted deployment remain candidate additions. Multi-user researcher accounts, account-scoped history, password changes, and bootstrap-admin account controls are implemented for local use. Public hosting still requires the deployment security and data-governance gates.
 
 ### 16.4 Deliverables and milestone gates
 

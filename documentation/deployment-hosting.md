@@ -1,14 +1,14 @@
 # Deployment and Hosting Plan
 
 **Status:** Local Docker configuration is available; no hosted deployment has been created.  
-**Target:** Local single-researcher research use.  
+**Target:** Local multi-account researcher use, with hosting deferred until deployment gates pass.
 **Boundary:** Academic prototype only; not a medical device or clinical service.
 
 ## Local deployment
 
 The root `docker-compose.yml` starts PostgreSQL and the FastAPI/React application. The app image builds the Vite frontend and runs Uvicorn. Services bind to loopback for local use. The Compose PostgreSQL username/password are development-only values; do not reuse them in a hosted environment. A model checkpoint is mounted read-only from the ignored local `app/weights/` directory.
 
-Before starting, clone the private `backend/` and `database/` repositories, copy `.env.example` to `.env`, set the account password hash and a random session secret, and place an authorized compatible checkpoint in the configured location. Start with `docker compose up --build` or use `START_APP.bat` for the local development workflow.
+Before starting, clone the private `backend/` and `database/` repositories, copy `.env.example` to `.env`, set a bootstrap administrator password hash and a random session secret, and place an authorized compatible checkpoint in the configured location. Local registration can be enabled with `KOA_ALLOW_REGISTRATION=true`; registered users receive separate histories. Start with `docker compose up --build` or use `START_APP.bat` for the local development workflow.
 
 ## Hosted deployment gate
 
@@ -19,6 +19,7 @@ Required work before hosting includes:
 - HTTPS termination, secure cookies, trusted proxy configuration, CSRF/Origin protections, and tested authorization boundaries.
 - Replacing the in-memory login rate limiter with a shared limiter if multiple workers are used.
 - Production-grade secret provisioning and rotation; no sample credentials.
+- Choose open, invite-only, or administrator-created registration; configure email verification and password recovery before public account creation if the hosting policy requires them.
 - Protected PostgreSQL network access, encrypted storage and backups, retention/deletion policy, and tested recovery.
 - Health/readiness probes, disk and resource monitoring, redacted logs, dependency update process, and rollback plan.
 - Load, concurrency, browser, accessibility, upload-limit, and real-model inference validation on the deployment platform.

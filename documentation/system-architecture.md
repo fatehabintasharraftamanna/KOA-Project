@@ -28,7 +28,7 @@ flowchart LR
 
 `backend/server.py` exposes the `/api` routes through FastAPI. Pydantic validates JSON inputs; the upload route checks file type and size, writes the image to a temporary file, invokes the Python inference adapter, and removes the temporary file. The adapter uses Pillow/OpenCV and the existing PyTorch checkpoint. Uploads and output image bytes are not written to the history database.
 
-The session cookie is HTTP-only and SameSite Lax. Login attempt throttling currently lives in one process, so the app is intended for local single-researcher operation. Do not expose it publicly without deployment security work.
+The session cookie is HTTP-only and SameSite Lax. Accounts are stored in the configured database; history is scoped by username. Login and registration throttling live in one process, so multiple hosted workers require a shared limiter. Do not expose the prototype publicly before deployment security and data-governance review.
 
 ## Database and privacy
 
@@ -42,4 +42,4 @@ Use PostgreSQL from Docker Compose, run Vite on `127.0.0.1:5173`, and run FastAP
 
 ## Operational limits
 
-`/api/healthz` checks process liveness. `/api/readyz` checks PostgreSQL query access and checkpoint file availability; it does not load or validate inference. The current project has no configured hosted deployment, external telemetry, managed backup schedule, multi-worker rate limit, or clinical validation.
+`/api/healthz` checks process liveness. `/api/readyz` checks database access and loads the configured model runtime/checkpoint once; it does not validate prediction quality. The current project has no configured hosted deployment, external telemetry, managed backup schedule, shared multi-worker rate limit, or clinical validation.

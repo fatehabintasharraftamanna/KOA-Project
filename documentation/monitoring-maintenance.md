@@ -1,11 +1,11 @@
 # Monitoring and Maintenance
 
-**Scope:** local, single-researcher research application. No managed hosted monitoring is configured.
+**Scope:** local multi-account research application. No managed hosted monitoring is configured.
 
 ## Probes and current monitoring
 
 - `GET /api/healthz` returns `{"status":"ok"}` when FastAPI responds.
-- `GET /api/readyz` checks PostgreSQL query access and checkpoint path availability. It returns `503` and marks unavailable components if a check fails. It does not load the model or validate prediction quality.
+- `GET /api/readyz` checks database access and loads the configured model runtime/checkpoint once. It returns `503` when either check fails; this does not validate prediction quality.
 - API errors are written to the local process log with generic browser responses. Do not send filenames, image data, credentials, cookies, or prediction payloads to telemetry.
 
 With the local app running:
